@@ -135,6 +135,6 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S56 | README with diagram | url | README: diagram, deploy from zero, rollback, troubleshooting, links | README: diagram, deploy from zero, roll back, troubleshooting, links | done (in docs PR) |
 | S57 | 4+ ADRs | url | `docs/adr/` | `docs/adr/` 0001 to 0005 | done (in docs PR) |
 | S58 | Cost estimate | png | AWS Pricing Calculator summary + link, NAT priced by hand | | todo |
-| S59 | Teardown proof | txt | destroy output + `ops/teardown-check.sh` shows nothing left | `S59-teardown-check-1.txt` (after the first destroy); final run after the evening destroy | done |
+| S59 | Teardown proof | txt | destroy output + `ops/teardown-check.sh` shows nothing left | `S59-teardown-check-1.txt` (after the 1st destroy) + `S59-teardown-final.txt` (evening destroy 415 s, nothing left, lab keys off) | done |
 | S60 | Demo video 3 to 5 min | url | video link in README | | todo |
 | S61 | Budget | png | Learner Lab budget / AWS Budget | png by Arman in `docs/evidence/img/` (path to confirm) | done |

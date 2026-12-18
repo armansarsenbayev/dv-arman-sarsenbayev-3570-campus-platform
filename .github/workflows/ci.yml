@@ -130,7 +130,7 @@ jobs:
             nohup uvicorn app.main:app --port 8000 > /tmp/app.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf localhost:8000/healthz >/dev/null && break; sleep 1; done
       - name: Weak passwords must be rejected, strong accepted (values from infra/terraform.tfvars)
-        run: ci/password-policy.sh http://localhost:8000
+        run: bash ci/password-policy.sh http://localhost:8000
       - name: App log
         if: always()
         run: cat /tmp/app.log

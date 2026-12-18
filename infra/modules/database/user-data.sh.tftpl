@@ -106,7 +106,8 @@ for role in $${1:-admin app_rw app_ro}; do
     echo "FATAL: password for $role has no symbol (variant policy)"; exit 1
   fi
   case "$pw" in *"'"*|*\\*) echo "FATAL: password for $role contains a quote or backslash"; exit 1 ;; esac
-  printf "\\set pw '%s'\nALTER ROLE %s PASSWORD :'pw';\n" "$pw" "$role" | runuser -u postgres -- psql -q -v ON_ERROR_STOP=1
+  # log_statement = 'none' in this session: the ALTER ROLE text never reaches the server log
+  printf "SET log_statement = 'none';\n\\set pw '%s'\nALTER ROLE %s PASSWORD :'pw';\n" "$pw" "$role" | runuser -u postgres -- psql -q -v ON_ERROR_STOP=1
   echo "password of $role set (sha256 $(printf '%s' "$pw" | sha256sum | cut -c1-12))"
   unset pw
 done

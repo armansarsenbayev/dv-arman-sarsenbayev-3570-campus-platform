@@ -1,0 +1,14 @@
+$ aws ecr describe-images --repository-name dv-arman-sarsenbayev-3570-campus-app (digest, tags, pushed, size)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                   DescribeImages                                                                   |
++--------------------------------------------------------------------------+-----------------------+-----------------------------------+-------------+
+|  sha256:f11b7b3f12a9701089b31d18da4cf0b006919046df01d13293e2ba611b716fa9 |  138554c4b09d         |  2026-12-18T14:45:17.924000+05:00 |  116385560  |
+|  sha256:5ed4ea18c1fc0a7912cb41e252a27f4c8759c1a72a53b109bab319f58afc2aea |  c13d1d5e855f         |  2026-12-18T16:14:16.967000+05:00 |  116397134  |
+|  sha256:dfe68e66c7466b0b1aa427a6bb9b38c68e16fd7d2c90f0cdf99d0c2210d75ac5 |  v0.2.0, bf7a6a05fd83 |  2026-12-18T16:18:39.093000+05:00 |  116397389  |
++--------------------------------------------------------------------------+-----------------------+-----------------------------------+-------------+
+
+Release v0.2.0: the image built on main for bf7a6a05fd83 got the tag v0.2.0 (same digest, no rebuild).
+Never 'latest': the repository has immutable tags and the manifests use IMAGE_TAG from the deploy.
+
+$ curl http://dv-arman-sarsenbayev-3570-alb-47702943.us-east-1.elb.amazonaws.com/info
+{"app":"Tutoring sessions","owner":"Sarsenbayev Arman (s23069008)","version":"v0.2.0","git_sha":"bf7a6a05fd83","hostname":"dv-arman-sarsenbayev-3570-app-84d88b4f57-6d97k","db_engine":"postgresql","storage_backend":"s3","analytics":false}

@@ -46,7 +46,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | S14 | Small non-root multi-stage image | txt | `docker images` size, `docker run ... id` shows uid 10001 | | todo |
-| S15 | SHA + semver tags in ECR | txt | `aws ecr describe-images` with SHA tag and vX.Y.Z tag on the same digest | | todo |
+| S15 | SHA + semver tags in ECR | txt | `aws ecr describe-images` with SHA tag and vX.Y.Z tag on the same digest | `S15-ecr-sha-and-semver.txt` | done |
 | S16 | compose still works | txt | `docker compose up` + `curl /readyz` = ready | | todo |
 
 ## 5. Orchestration (2.5 pt)
@@ -115,7 +115,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | --- | --- | --- | --- | --- | --- |
 | S47 | PR CI run | url | workflow run on a PR | | todo |
 | S48 | Deploy on main | url | run on main: build, push SHA tag, deploy, rollout ok | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50283480253 (merge of #27: build, ECR tag c13d1d5e855f, SSM deploy, smoke test) | done |
-| S49 | Release with approval | url + png | tag run waiting for approval in Environment "prod", then deployed | | todo |
+| S49 | Release with approval | url + png | tag run waiting for approval in Environment "prod", then deployed | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50284484250 (tag v0.2.0, approved by armansarsenbayev in production, deployed, /info = v0.2.0); png S49a waiting, S49b approved, S49c Environment settings | done (png by Arman) |
 | S50 | Rollback workflow | url | rollback run + `/info` version after | | todo |
 | S51 | No long-lived keys | png | repo Secrets page without AWS keys, runner on the VM uses LabRole | | todo |
 

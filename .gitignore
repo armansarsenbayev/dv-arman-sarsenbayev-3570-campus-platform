@@ -1,6 +1,20 @@
+# Local environment and secrets: never commit
 .env
 *.env
 !.env.example
+.aws/
+credentials
+*.pem
+*.key
+*.p12
+id_rsa*
+# kubeconfig files
+kubeconfig
+*.kubeconfig
+k3s.yaml
+.kube/
+
+# Python
 .venv/
 venv/
 __pycache__/
@@ -8,13 +22,20 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 data/
-.DS_Store
-# Terraform
+
+# Terraform: state can hold secrets, it lives in S3
 .terraform/
 *.tfstate
 *.tfstate.*
+*.tfplan
+tfplan
+crash.log
 *.tfvars
 !*.tfvars.example
-# keys
-*.pem
-*.key
+# the variant values (no secrets) must be in git
+!infra/terraform.tfvars
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/

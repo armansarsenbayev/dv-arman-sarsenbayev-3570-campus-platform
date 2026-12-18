@@ -42,17 +42,18 @@ done
 pg() { if [ "$(id -u)" -eq 0 ]; then runuser -u postgres -- "$@"; else "$@"; fi; }
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-WORK="$(mktemp -d)"
-chmod 755 "$WORK" # the postgres user writes the dump here
+WORK="$(mktemp -d)" # private to the caller (0700)
 trap 'rm -rf "$WORK"' EXIT
 FILE="$WORK/$DB-$STAMP.dump"
 
+# The tools stream through stdout/stdin; this shell owns the file, so the postgres
+# user never needs access to the private temp directory.
 echo "backup: dumping database $DB"
-pg pg_dump --format=custom --compress=6 --file="$FILE" "$DB" || die "pg_dump failed"
+pg pg_dump --format=custom --compress=6 "$DB" > "$FILE" || die "pg_dump failed"
 
 SIZE="$(stat -c %s "$FILE")"
 [ "$SIZE" -gt 0 ] || die "dump file is empty"
-pg pg_restore --list "$FILE" >/dev/null || die "dump file is not readable by pg_restore"
+pg pg_restore --list < "$FILE" >/dev/null || die "dump file is not readable by pg_restore"
 
 KEY="backups/$DB-$STAMP.dump"
 echo "backup: uploading $SIZE bytes to s3://$BUCKET/$KEY"

@@ -18,15 +18,15 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | S01 | Scripts with error handling | txt | `ops/*.sh -h` usage, a wrong call exits non zero with a clear error, shellcheck clean | | todo |
-| S02 | Scheduled backups | txt | systemd timer on the DB VM (`OnCalendar=*-*-* 05:11:00 UTC`) and its last successful runs | | todo |
-| S03 | Automated VM bootstrap | txt | user data log on server, agent and DB VM ends with "bootstrap done" | | todo |
+| S02 | Scheduled backups | txt | systemd timer on the DB VM (`OnCalendar=*-*-* 05:11:00 UTC`) and its last successful runs | `S02-backup-timer.txt` | done |
+| S03 | Automated VM bootstrap | txt | user data log on server, agent and DB VM ends with "bootstrap done" | `S03-bootstrap-logs.txt` | done |
 | S04 | Troubleshooting docs | url | README "Troubleshooting" section | | todo |
 
 ## 2. Git workflow (1.5 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S05 | Protected main | png | Branch protection: PR required, status check required, force push blocked | | todo |
+| S05 | Protected main | png | Branch protection: PR required, status check required, force push blocked | png by Arman (branch protection) | done |
 | S06 | 8+ merged PRs over several days | url | Closed PR list, dates on different days | | todo |
 | S07 | Conventional commits | txt | `git log --oneline` of main | | todo |
 | S08 | 3 semver Releases + CHANGELOG | url | Releases page (v0.1.0, v0.2.0, v1.0.0), CHANGELOG.md | | todo |
@@ -39,7 +39,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S10 | VPC with 10.221.0.0/16 | txt | VPC and subnets (public + private) with prefix names | | todo |
 | S11 | Firewall rules | txt | Security group rules: only 80/443 from internet, no port 22 | | todo |
 | S12 | DB not reachable from internet | txt | `nc -vz -w 5 <db>` from laptop fails (timeout) | | todo |
-| S13 | No keys on VMs | txt | `aws sts get-caller-identity` on a node shows LabRole, `~/.aws` absent, `env` has no keys | | todo |
+| S13 | No keys on VMs | txt | `aws sts get-caller-identity` on a node shows LabRole, `~/.aws` absent, `env` has no keys | `S13-no-keys-on-vms.txt` | done |
 
 ## 4. Docker and registry (1.5 pt)
 
@@ -53,33 +53,33 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S17 | k3s 2 nodes | txt | `kubectl get nodes -o wide`: server + agent Ready | | todo |
-| S18 | Workloads overview | txt | `kubectl get deploy,svc,ingress,hpa,pvc -A` | | todo |
-| S19 | Probes and limits | txt | `kubectl describe deploy` part with probes, requests/limits, 2 replicas | | todo |
-| S20 | App by URL | png | Browser: home page with APP_NAME, owner, version, hostname | | todo |
-| S21 | HPA 50 % scaling | txt | HPA before, during load (replicas up), after (down) + k6 summary | | todo |
+| S17 | k3s 2 nodes | txt | `kubectl get nodes -o wide`: server + agent Ready | `S17-k3s-nodes.txt` | done |
+| S18 | Workloads overview | txt | `kubectl get deploy,svc,ingress,hpa,pvc -A` | `S18-workloads.txt` | done |
+| S19 | Probes and limits | txt | `kubectl describe deploy` part with probes, requests/limits, 2 replicas | `S19-probes-limits.txt` | done |
+| S20 | App by URL | png | Browser: home page with APP_NAME, owner, version, hostname | `S20-app-through-alb.txt` | txt done, png of the home page still needed |
+| S21 | HPA 50 % scaling | txt | HPA before, during load (replicas up), after (down) + k6 summary | `S21-hpa-scaling.txt` | done |
 | S22 | Node failure drill | txt | cordon + drain agent, pods move to server, request counter has no errors | | todo |
 | S23 | Zero error rolling update | txt | rollout + counter: 0 failed requests | | todo |
 | S24 | Rollback | txt | `kubectl rollout history` + undo (or rollback workflow), `/info` shows old version | | todo |
-| S25 | ConfigMap and Secret | txt | `kubectl get cm,secret,externalsecret -n <ns>` (no values) | | todo |
+| S25 | ConfigMap and Secret | txt | `kubectl get cm,secret,externalsecret -n <ns>` (no values) | `S25-configmap-secret.txt` | done |
 
 ## 6. Database (2 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S26 | Self-hosted PostgreSQL | txt | `SELECT version()`, where it runs (VM or StatefulSet) | | todo |
-| S27 | Roles and grants | txt | `\du`, `\dp` output | | todo |
-| S28 | Least privilege errors | txt | app_ro INSERT denied, app_rw DROP TABLE denied | | todo |
-| S29 | Policy in DB | txt | `SHOW password_encryption`, passwordcheck settings, weak password rejected (short + no symbol) | | todo |
-| S30 | Policy via endpoint | txt | `curl /api/admin/check-password` weak = false, strong = true | | todo |
-| S31 | Backups in S3 + 30 day lifecycle | txt | `aws s3 ls` backup objects + `get-bucket-lifecycle-configuration` (30 days) | | todo |
-| S32 | Restore test | txt | count before, drop data, restore, count after = before | | todo |
+| S26 | Self-hosted PostgreSQL | txt | `SELECT version()`, where it runs (VM or StatefulSet) | `S26-postgresql-self-hosted.txt` | done |
+| S27 | Roles and grants | txt | `\du`, `\dp` output | `S27-roles-grants.txt` | done |
+| S28 | Least privilege errors | txt | app_ro INSERT denied, app_rw DROP TABLE denied | `S28-least-privilege.txt` | done |
+| S29 | Policy in DB | txt | `SHOW password_encryption`, passwordcheck settings, weak password rejected (short + no symbol) | `S29-policy-in-db.txt` | done |
+| S30 | Policy via endpoint | txt | `curl /api/admin/check-password` weak = false, strong = true | `S30-policy-endpoint.txt` | done |
+| S31 | Backups in S3 + 30 day lifecycle | txt | `aws s3 ls` backup objects + `get-bucket-lifecycle-configuration` (30 days) | `S31-backups-lifecycle.txt` | done |
+| S32 | Restore test | txt | count before, drop data, restore, count after = before | `S32-restore-test.txt` | done |
 
 ## 7. Secret management (1.5 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S33 | Secrets in SSM | png | Parameter Store list with SecureString type, values hidden | | todo |
+| S33 | Secrets in SSM | png | Parameter Store list with SecureString type, values hidden | `S33-set-secrets.txt` | txt done, png of Parameter Store still needed |
 | S34 | Delivery to pods | txt | ExternalSecret status SecretSynced, pod mounts `*_FILE` | | todo |
 | S35 | Rotation | txt | app_rw password changed in DB + SSM, sha256 before/after differs, app /readyz still ok | | todo |
 | S36 | Nothing in git or image | txt | gitleaks + `docker history` without secrets | | todo |
@@ -90,31 +90,31 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | --- | --- | --- | --- | --- | --- |
 | S37 | All gates green on a PR | url | PR checks: gitleaks, trivy image, pip-audit, trivy config, password policy, lint, tests | | todo |
 | S38 | Gates are required | png | Branch protection: required status checks list | | todo |
-| S39 | Blocked PR and fix | url | PR with a red gate and "Merging is blocked", then the fix commit green | | todo |
-| S40 | Accepted exceptions | url | `.trivyignore` with reasons | | todo |
+| S39 | Blocked PR and fix | url | PR with a red gate and "Merging is blocked", then the fix commit green | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/pull/18 (blocked twice: ruff S603/S607, then policy drift in .env.example; fixed and merged) | done |
+| S40 | Accepted exceptions | url | `.trivyignore` with reasons | [.trivyignore](https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/blob/main/.trivyignore): AWS-0053, AWS-0054, AWS-0104, KSV-0109 with reasons | done |
 
 ## 9. Monitoring (1.5 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S41 | Targets up | png | Prometheus targets: app pods, node-exporter, postgres_exporter all UP | | todo |
+| S41 | Targets up | png | Prometheus targets: app pods, node-exporter, postgres_exporter all UP | `S41-prometheus-targets.txt` | txt done, png of Prometheus targets still needed |
 | S42 | Grafana dashboard | png | RED, pods/restarts, node CPU/memory, DB health; JSON in repo | | todo |
-| S43 | Alert rules | txt | rules with 2 % 5xx, 400 ms p95, pod restarts, Postgres down | | todo |
+| S43 | Alert rules | txt | rules with 2 % 5xx, 400 ms p95, pod restarts, Postgres down | `S43-alert-rules.txt` | done |
 | S44 | Alert fired on purpose | png | Alertmanager or Prometheus Alerts page with a FIRING alert | | todo |
 
 ## 10. Logging (1 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S45 | Fluent Bit to CloudWatch | txt | DaemonSet pods on both nodes, log group with 30 day retention | | todo |
-| S46 | request_id query | png | Logs Insights query filtering one request_id + result rows | | todo |
+| S45 | Fluent Bit to CloudWatch | txt | DaemonSet pods on both nodes, log group with 30 day retention | `S45-fluent-bit-cloudwatch.txt` | done |
+| S46 | request_id query | png | Logs Insights query filtering one request_id + result rows | `S46-request-id-query.txt` | txt done, png of Logs Insights still needed |
 
 ## 11. CI/CD (2 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | S47 | PR CI run | url | workflow run on a PR | | todo |
-| S48 | Deploy on main | url | run on main: build, push SHA tag, deploy, rollout ok | | todo |
+| S48 | Deploy on main | url | run on main: build, push SHA tag, deploy, rollout ok | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50283480253 (merge of #27: build, ECR tag c13d1d5e855f, SSM deploy, smoke test) | done |
 | S49 | Release with approval | url + png | tag run waiting for approval in Environment "prod", then deployed | | todo |
 | S50 | Rollback workflow | url | rollback run + `/info` version after | | todo |
 | S51 | No long-lived keys | png | repo Secrets page without AWS keys, runner on the VM uses LabRole | | todo |
@@ -123,10 +123,10 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S52 | Remote state | txt | `terraform init` with S3 backend, `use_lockfile = true` | | todo |
+| S52 | Remote state | txt | `terraform init` with S3 backend, `use_lockfile = true` | `S52-terraform-init-s3-backend.txt` | done |
 | S53 | Clean plan | txt | `terraform plan`: "No changes" | | todo |
 | S54 | Destroy + apply from zero | txt | timed destroy and apply, app answers after | | todo |
-| S55 | Secret placeholders | url | Terraform SSM resources with `ignore_changes = [value]` | | todo |
+| S55 | Secret placeholders | url | Terraform SSM resources with `ignore_changes = [value]` | [infra/modules/secrets/main.tf](https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/blob/main/infra/modules/secrets/main.tf) | done |
 
 ## 13. Documentation (1 pt)
 

@@ -6,6 +6,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Added
 
 - Terraform state bucket (`infra/bootstrap`) and S3 backend with `use_lockfile`.
@@ -16,20 +18,20 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - CloudWatch log groups with 30 day retention and a saved request_id query.
 - PostgreSQL 18 VM in the private db subnet: roles `admin`, `app_rw`, `app_ro`, scram-sha-256, TLS only, `passwordcheck` with minimum length 14, symbol rule checked before every password change.
 - `postgres_exporter` on the DB VM and a daily backup timer at 05:11 UTC to `s3://.../backups/`.
-
 - k3s server and agent on EC2 in private subnets (Terraform + user data), Traefik on NodePort 30080 behind the ALB.
 - App manifests: Deployment with 2 replicas, probes, limits, PDB, HPA on CPU 50 %, Ingress; secrets synced from SSM.
 - `scripts/release.sh` (build, push, deploy through SSM), `scripts/ssm-run.sh`, `scripts/counter.sh`.
-
 - Monitoring: Prometheus (Alertmanager, node-exporter, kube-state-metrics) and Grafana through the k3s Helm controller; scrapes the app, nodes and postgres_exporter.
 - Alert rules: 5xx rate above 2 %, p95 latency above 400 ms, pod restarts, Postgres down, no app replicas.
 - Grafana dashboard JSON in the repo (RED, pods and restarts, node CPU and memory, DB health, sessions as app_ro).
-
 - Logging: Fluent Bit DaemonSet ships pod logs and the k3s journal to CloudWatch Logs with the node role; `auto_create_group` off, groups from Terraform with 30 day retention.
-
 - CD: `deploy` workflow on every merge to main (build, push SHA tag, deploy through SSM, smoke test).
 - Release: `release` workflow on tags `v*` in the GitHub Environment `production` (approval), semver tag on the tested image.
 - Rollback: `rollback` workflow (one run, any tag in ECR); `scripts/gh-lab-secrets.sh on|off` for short-lived lab keys.
+
+### Fixed
+
+- `ops/backup.sh` and `ops/restore.sh` stream through stdout/stdin; pg_dump as postgres could not write into root's private temp directory.
 
 ### Removed
 
@@ -54,5 +56,6 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `.env.example` follows the variant: Tutoring sessions, owner, 14 characters, symbol required.
 - `.gitignore` also covers kubeconfig files, Terraform plans and AWS credential files.
 
-[Unreleased]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/releases/tag/v0.1.0

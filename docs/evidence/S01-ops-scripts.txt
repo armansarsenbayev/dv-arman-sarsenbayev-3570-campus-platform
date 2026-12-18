@@ -1,0 +1,88 @@
+$ ops/backup.sh -h
+Usage: backup.sh [-b BUCKET] [-d DATABASE] [-h]
+
+Dumps DATABASE with pg_dump (custom format, compressed), checks the dump
+and uploads it to s3://BUCKET/backups/DATABASE-<UTC time>.dump
+
+  -b BUCKET    S3 bucket (default: $BACKUP_BUCKET)
+  -d DATABASE  database name (default: $DB_NAME or "campus")
+  -h           show this help
+
+Exit codes: 0 ok, 1 backup failed, 2 wrong usage.
+exit 0
+
+$ ops/restore.sh -h
+Usage: restore.sh -y [-b BUCKET] [-d DATABASE] [-k KEY | -l] [-h]
+
+Downloads a backup from s3://BUCKET/backups/ and restores it into DATABASE
+in one transaction (pg_restore --clean --if-exists --single-transaction).
+
+  -y           confirm: objects in DATABASE are dropped and re-created
+  -b BUCKET    S3 bucket (default: $BACKUP_BUCKET)
+  -d DATABASE  database name (default: $DB_NAME or "campus")
+  -k KEY       S3 key to restore, e.g. backups/campus-20261218T051100Z.dump
+  -l           restore the latest backup (default)
+  -h           show this help
+
+Exit codes: 0 ok, 1 restore failed, 2 wrong usage.
+exit 0
+
+$ ops/healthcheck.sh -h
+Usage: healthcheck.sh [-t SECONDS] [-k] URL
+
+Checks URL/healthz, URL/readyz and URL/info, prints the result of each.
+
+  URL          base URL, e.g. http://dv-arman-sarsenbayev-3570-alb-123.us-east-1.elb.amazonaws.com
+  -t SECONDS   timeout per request (default 5)
+  -k           accept a self-signed TLS certificate
+  -h           show this help
+
+Exit codes: 0 healthy, 1 unhealthy, 2 wrong usage.
+exit 0
+
+$ ops/backup.sh            (no bucket)
+backup: ERROR: no bucket, use -b or BACKUP_BUCKET
+Usage: backup.sh [-b BUCKET] [-d DATABASE] [-h]
+
+Dumps DATABASE with pg_dump (custom format, compressed), checks the dump
+and uploads it to s3://BUCKET/backups/DATABASE-<UTC time>.dump
+
+  -b BUCKET    S3 bucket (default: $BACKUP_BUCKET)
+  -d DATABASE  database name (default: $DB_NAME or "campus")
+  -h           show this help
+
+Exit codes: 0 ok, 1 backup failed, 2 wrong usage.
+exit 2
+
+$ ops/restore.sh -b some-bucket   (no -y)
+restore: ERROR: this replaces data in campus, add -y to confirm
+exit 2
+
+$ ops/healthcheck.sh       (no URL)
+Usage: healthcheck.sh [-t SECONDS] [-k] URL
+
+Checks URL/healthz, URL/readyz and URL/info, prints the result of each.
+
+  URL          base URL, e.g. http://dv-arman-sarsenbayev-3570-alb-123.us-east-1.elb.amazonaws.com
+  -t SECONDS   timeout per request (default 5)
+  -k           accept a self-signed TLS certificate
+  -h           show this help
+
+Exit codes: 0 healthy, 1 unhealthy, 2 wrong usage.
+exit 2
+
+$ ops/healthcheck.sh -t 2 http://127.0.0.1:9   (nothing listens)
+FAIL  /healthz (000)
+FAIL  /readyz (000)
+FAIL  /info (000)
+healthcheck: UNHEALTHY
+exit 1
+
+$ shellcheck ops/*.sh scripts/*.sh ci/*.sh
+
+In ops/set-secrets.sh line 41:
+  printf '%s\n' "${NAMES[@]}" | grep -qx "$ROTATE" || { echo "set-secrets: ERROR: unknown name $ROTATE" >&2; exit 2; }
+                                ^----------------^ SC2337 (warning): In pipefail mode, the exit code of grep -q/-m/-L is subject to a race. Use a non-pipe input like '< <(cmd)' or '<<<' instead.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2337 -- In pipefail mode, the exit code o...

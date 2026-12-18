@@ -1,0 +1,49 @@
+# Node failure drill: cordon + drain the k3s agent (ip-10-221-11-166) while a request counter runs.
+== 11:47:19 UTC before
+NAME               STATUS   ROLES           AGE    VERSION
+ip-10-221-10-10    Ready    control-plane   128m   v1.37.4+k3s1
+ip-10-221-11-166   Ready    <none>          128m   v1.37.4+k3s1
+  on agent: dv-arman-sarsenbayev-3570-logging dv-arman-sarsenbayev-3570-fluent-bit-lxbnp
+  on agent: dv-arman-sarsenbayev-3570-mon dv-arman-sarsenbayev-3570-prometheus-prometheus-node-exporzt52v
+  on agent: dv-arman-sarsenbayev-3570 dv-arman-sarsenbayev-3570-app-7b975c47b7-rtz8c
+  on agent: kube-system traefik-6989947c5-csjms
+  app: dv-arman-sarsenbayev-3570-app-7b975c47b7-b28l7 Running ip-10-221-10-10
+  app: dv-arman-sarsenbayev-3570-app-7b975c47b7-rtz8c Running ip-10-221-11-166
+
+== 11:47:46 UTC kubectl cordon + drain ip-10-221-11-166
+node/ip-10-221-11-166 cordoned
+node/ip-10-221-11-166 already cordoned
+evicting pod kube-system/traefik-6989947c5-csjms
+evicting pod dv-arman-sarsenbayev-3570/dv-arman-sarsenbayev-3570-app-7b975c47b7-rtz8c
+pod/traefik-6989947c5-csjms evicted
+pod/dv-arman-sarsenbayev-3570-app-7b975c47b7-rtz8c evicted
+node/ip-10-221-11-166 drained
+
+== 11:48:21 UTC after drain: app pods only on the server, agent SchedulingDisabled
+NAME               STATUS                     ROLES           AGE    VERSION
+ip-10-221-10-10    Ready                      control-plane   129m   v1.37.4+k3s1
+ip-10-221-11-166   Ready,SchedulingDisabled   <none>          129m   v1.37.4+k3s1
+  on agent: dv-arman-sarsenbayev-3570-logging dv-arman-sarsenbayev-3570-fluent-bit-lxbnp
+  on agent: dv-arman-sarsenbayev-3570-mon dv-arman-sarsenbayev-3570-prometheus-prometheus-node-exporzt52v
+  app: dv-arman-sarsenbayev-3570-app-7b975c47b7-b28l7 Running ip-10-221-10-10
+  app: dv-arman-sarsenbayev-3570-app-7b975c47b7-lfvrr Running ip-10-221-10-10
+
+== 11:48:45 UTC app answers through the ALB
+OK    /healthz (200)
+OK    /readyz (200)
+OK    /info (200)
+healthcheck: healthy
+== 11:49:07 UTC kubectl uncordon ip-10-221-11-166 (node is back; pods return on the next rollout or scale out)
+node/ip-10-221-11-166 uncordoned
+NAME               STATUS   ROLES           AGE    VERSION
+ip-10-221-10-10    Ready    control-plane   130m   v1.37.4+k3s1
+ip-10-221-11-166   Ready    <none>          130m   v1.37.4+k3s1
+
+== request counter during the whole drill
+11:47:52 sent=50 ok=50 failed=0 version=v0.2.0
+11:48:26 sent=100 ok=100 failed=0 version=v0.2.0
+11:48:58 sent=150 ok=150 failed=0 version=v0.2.0
+11:49:31 sent=200 ok=200 failed=0 version=v0.2.0
+
+=== 2026-12-18T11:49:37Z total=207 ok=207 failed=0 duration=138s
+    version v0.2.0: 200 answers

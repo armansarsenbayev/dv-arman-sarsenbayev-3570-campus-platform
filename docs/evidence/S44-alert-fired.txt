@@ -1,0 +1,23 @@
+# Alert fired on purpose: PostgreSQL stopped on the DB VM (real outage), PostgresDown must fire.
+== 12:42:25 UTC before
+no active alerts
+
+== 12:43:19 UTC stop PostgreSQL on the DB VM (safety net: automatic start in 10 minutes)
+deactivating
+
+== 12:45:38 UTC (+113 s) alerts: HighErrorRate pending since 2026-12-18T12:44:06;PostgresDown pending since 2026-12-18T12:43:51;AppReplicasMissing pending since 2026-12-18T12:43:51;   app /readyz: 503
+== 12:47:03 UTC (+198 s) alerts: HighErrorRate firing since 2026-12-18T12:44:06;PostgresDown firing since 2026-12-18T12:43:51;AppReplicasMissing firing since 2026-12-18T12:43:51;   app /readyz: 503
+== 12:47:55 UTC start PostgreSQL again, cancel the safety timer
+active
+
+== 12:49:30 UTC app /readyz: 200   alerts: HighErrorRate firing;
+== 12:50:34 UTC app /readyz: 200   alerts: HighErrorRate firing;
+== 12:51:23 UTC app /readyz: 200   alerts: HighErrorRate firing;
+== 12:52:10 UTC app /readyz: 200   alerts: HighErrorRate firing;
+== 12:52:50 UTC app /readyz: 200   alerts: HighErrorRate firing;
+== 12:53:33 UTC app /readyz: 200   alerts: no active alerts;
+== 12:53:33 UTC Alertmanager received the alerts:
+0 alert groups in Alertmanager now (0 = all resolved)
+alertmanager log lines about alerts in the last 15 min: 0
+
+healthcheck: healthy

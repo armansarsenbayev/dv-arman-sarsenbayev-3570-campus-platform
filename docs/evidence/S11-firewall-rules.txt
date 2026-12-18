@@ -1,0 +1,83 @@
+$ aws ec2 describe-security-groups (inbound rules)
+[
+    [
+        "dv-arman-sarsenbayev-3570-db-sg",
+        [
+            [
+                "tcp",
+                5432,
+                5432,
+                "",
+                "sg-054724e046cb5163b"
+            ],
+            [
+                "tcp",
+                9187,
+                9187,
+                "",
+                "sg-054724e046cb5163b"
+            ]
+        ]
+    ],
+    [
+        "dv-arman-sarsenbayev-3570-nodes-sg",
+        [
+            [
+                "tcp",
+                30080,
+                30080,
+                "",
+                "sg-0a7245bf3059a97de"
+            ],
+            [
+                "-1",
+                null,
+                null,
+                "",
+                "sg-054724e046cb5163b"
+            ]
+        ]
+    ],
+    [
+        "dv-arman-sarsenbayev-3570-alb-sg",
+        [
+            [
+                "tcp",
+                80,
+                80,
+                "0.0.0.0/0",
+                ""
+            ],
+            [
+                "tcp",
+                443,
+                443,
+                "0.0.0.0/0",
+                ""
+            ]
+        ]
+    ]
+]
+
+$ aws ec2 describe-security-groups --filters ip-permission.from-port=22 (any SG that opens SSH)
+
+aws: [ERROR]: An error occurred (InvalidParameterValue) when calling the DescribeSecurityGroups operation: The filter 'ip-permission.from-port=22' is invalid
+(empty = no SSH rule anywhere)
+$ group ids
+dv-arman-sarsenbayev-3570-db-sg	sg-0075befd3902844a3
+default	sg-037f86845bd6697b7
+dv-arman-sarsenbayev-3570-nodes-sg	sg-054724e046cb5163b
+dv-arman-sarsenbayev-3570-alb-sg	sg-0a7245bf3059a97de
+
+$ aws ec2 describe-network-acls (db subnet)
+-------------------------------------------------------------
+|                    DescribeNetworkAcls                    |
++-------+-----+-------+--------+------------------+---------+
+|  100  |  6  |  5432 |  5432  |  10.221.10.0/24  |  allow  |
+|  110  |  6  |  5432 |  5432  |  10.221.11.0/24  |  allow  |
+|  120  |  6  |  9187 |  9187  |  10.221.10.0/24  |  allow  |
+|  130  |  6  |  9187 |  9187  |  10.221.11.0/24  |  allow  |
+|  190  |  6  |  5432 |  5432  |  0.0.0.0/0       |  deny   |
+|  200  |  6  |  1024 |  65535 |  0.0.0.0/0       |  allow  |
+|  32767|  -1 |  None |  None  |  0.0.0.0/0       |  deny   |
++-------+-----+-------+--------+------------------+---------+

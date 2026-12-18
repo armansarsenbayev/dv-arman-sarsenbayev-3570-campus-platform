@@ -17,7 +17,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S01 | Scripts with error handling | txt | `ops/*.sh -h` usage, a wrong call exits non zero with a clear error, shellcheck clean | | todo |
+| S01 | Scripts with error handling | txt | `ops/*.sh -h` usage, a wrong call exits non zero with a clear error, shellcheck clean | `S01-ops-scripts.txt` | done |
 | S02 | Scheduled backups | txt | systemd timer on the DB VM (`OnCalendar=*-*-* 05:11:00 UTC`) and its last successful runs | `S02-backup-timer.txt` | done |
 | S03 | Automated VM bootstrap | txt | user data log on server, agent and DB VM ends with "bootstrap done" | `S03-bootstrap-logs.txt` | done |
 | S04 | Troubleshooting docs | url | README "Troubleshooting" section | | todo |
@@ -30,24 +30,24 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S06 | 8+ merged PRs over several days | url | Closed PR list, dates on different days | | todo |
 | S07 | Conventional commits | txt | `git log --oneline` of main | | todo |
 | S08 | 3 semver Releases + CHANGELOG | url | Releases page (v0.1.0, v0.2.0, v1.0.0), CHANGELOG.md | | todo |
-| S09 | gitleaks on full history | txt | `gitleaks detect` over all commits: "no leaks found" | | todo |
+| S09 | gitleaks on full history | txt | `gitleaks detect` over all commits: "no leaks found" | `S09-gitleaks-history.txt` | done |
 
 ## 3. Cloud and network (1.5 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S10 | VPC with 10.221.0.0/16 | txt | VPC and subnets (public + private) with prefix names | | todo |
-| S11 | Firewall rules | txt | Security group rules: only 80/443 from internet, no port 22 | | todo |
-| S12 | DB not reachable from internet | txt | `nc -vz -w 5 <db>` from laptop fails (timeout) | | todo |
+| S10 | VPC with 10.221.0.0/16 | txt | VPC and subnets (public + private) with prefix names | `S10-vpc-subnets.txt` | done |
+| S11 | Firewall rules | txt | Security group rules: only 80/443 from internet, no port 22 | `S11-firewall-rules.txt` | done |
+| S12 | DB not reachable from internet | txt | `nc -vz -w 5 <db>` from laptop fails (timeout) | `S12-db-not-public.txt` | done |
 | S13 | No keys on VMs | txt | `aws sts get-caller-identity` on a node shows LabRole, `~/.aws` absent, `env` has no keys | `S13-no-keys-on-vms.txt` | done |
 
 ## 4. Docker and registry (1.5 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S14 | Small non-root multi-stage image | txt | `docker images` size, `docker run ... id` shows uid 10001 | | todo |
+| S14 | Small non-root multi-stage image | txt | `docker images` size, `docker run ... id` shows uid 10001 | `S14-image-size-nonroot.txt` | done |
 | S15 | SHA + semver tags in ECR | txt | `aws ecr describe-images` with SHA tag and vX.Y.Z tag on the same digest | `S15-ecr-sha-and-semver.txt` | done |
-| S16 | compose still works | txt | `docker compose up` + `curl /readyz` = ready | | todo |
+| S16 | compose still works | txt | `docker compose up` + `curl /readyz` = ready | `S16-compose-local.txt` | done |
 
 ## 5. Orchestration (2.5 pt)
 
@@ -58,9 +58,9 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S19 | Probes and limits | txt | `kubectl describe deploy` part with probes, requests/limits, 2 replicas | `S19-probes-limits.txt` | done |
 | S20 | App by URL | png | Browser: home page with APP_NAME, owner, version, hostname | `S20-app-through-alb.txt` | txt done, png of the home page still needed |
 | S21 | HPA 50 % scaling | txt | HPA before, during load (replicas up), after (down) + k6 summary | `S21-hpa-scaling.txt` | done |
-| S22 | Node failure drill | txt | cordon + drain agent, pods move to server, request counter has no errors | | todo |
-| S23 | Zero error rolling update | txt | rollout + counter: 0 failed requests | | todo |
-| S24 | Rollback | txt | `kubectl rollout history` + undo (or rollback workflow), `/info` shows old version | | todo |
+| S22 | Node failure drill | txt | cordon + drain agent, pods move to server, request counter has no errors | `S22-node-drain.txt` | done |
+| S23 | Zero error rolling update | txt | rollout + counter: 0 failed requests | `S23-rolling-update.txt`; https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50291437813 | done |
+| S24 | Rollback | txt | `kubectl rollout history` + undo (or rollback workflow), `/info` shows old version | `S24-rollback.txt` | done |
 | S25 | ConfigMap and Secret | txt | `kubectl get cm,secret,externalsecret -n <ns>` (no values) | `S25-configmap-secret.txt` | done |
 
 ## 6. Database (2 pt)
@@ -81,8 +81,8 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | --- | --- | --- | --- | --- | --- |
 | S33 | Secrets in SSM | png | Parameter Store list with SecureString type, values hidden | `S33-set-secrets.txt` | txt done, png of Parameter Store still needed |
 | S34 | Delivery to pods | txt | ExternalSecret status SecretSynced, pod mounts `*_FILE` | | todo |
-| S35 | Rotation | txt | app_rw password changed in DB + SSM, sha256 before/after differs, app /readyz still ok | | todo |
-| S36 | Nothing in git or image | txt | gitleaks + `docker history` without secrets | | todo |
+| S35 | Rotation | txt | app_rw password changed in DB + SSM, sha256 before/after differs, app /readyz still ok | `S35-rotation.txt` | done |
+| S36 | Nothing in git or image | txt | gitleaks + `docker history` without secrets | `S36-nothing-in-git-or-image.txt` + S09 | done |
 
 ## 8. Security checks (1.5 pt)
 
@@ -100,7 +100,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S41 | Targets up | png | Prometheus targets: app pods, node-exporter, postgres_exporter all UP | `S41-prometheus-targets.txt` | txt done, png of Prometheus targets still needed |
 | S42 | Grafana dashboard | png | RED, pods/restarts, node CPU/memory, DB health; JSON in repo | | todo |
 | S43 | Alert rules | txt | rules with 2 % 5xx, 400 ms p95, pod restarts, Postgres down | `S43-alert-rules.txt` | done |
-| S44 | Alert fired on purpose | png | Alertmanager or Prometheus Alerts page with a FIRING alert | | todo |
+| S44 | Alert fired on purpose | png | Alertmanager or Prometheus Alerts page with a FIRING alert | `S44-alert-fired.txt`; png S44a (Prometheus FIRING), S44b (Grafana) by Arman | txt done, png needed |
 
 ## 10. Logging (1 pt)
 
@@ -116,7 +116,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S47 | PR CI run | url | workflow run on a PR | | todo |
 | S48 | Deploy on main | url | run on main: build, push SHA tag, deploy, rollout ok | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50283480253 (merge of #27: build, ECR tag c13d1d5e855f, SSM deploy, smoke test) | done |
 | S49 | Release with approval | url + png | tag run waiting for approval in Environment "prod", then deployed | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50284484250 (tag v0.2.0, approved by armansarsenbayev in production, deployed, /info = v0.2.0); png S49a waiting, S49b approved, S49c Environment settings | done (png by Arman) |
-| S50 | Rollback workflow | url | rollback run + `/info` version after | | todo |
+| S50 | Rollback workflow | url | rollback run + `/info` version after | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50292152421 (rollback.yml from tag v0.2.0, approved in production) | done |
 | S51 | No long-lived keys | png | repo Secrets page without AWS keys, runner on the VM uses LabRole | | todo |
 
 ## 12. Infrastructure as code (1.5 pt)
@@ -124,7 +124,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | S52 | Remote state | txt | `terraform init` with S3 backend, `use_lockfile = true` | `S52-terraform-init-s3-backend.txt` | done |
-| S53 | Clean plan | txt | `terraform plan`: "No changes" | | todo |
+| S53 | Clean plan | txt | `terraform plan`: "No changes" | `S53-terraform-plan-clean.txt` | done |
 | S54 | Destroy + apply from zero | txt | timed destroy and apply, app answers after | | todo |
 | S55 | Secret placeholders | url | Terraform SSM resources with `ignore_changes = [value]` | [infra/modules/secrets/main.tf](https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/blob/main/infra/modules/secrets/main.tf) | done |
 

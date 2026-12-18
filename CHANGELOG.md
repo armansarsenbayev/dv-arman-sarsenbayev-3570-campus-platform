@@ -6,6 +6,15 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- Terraform state bucket (`infra/bootstrap`) and S3 backend with `use_lockfile`.
+- Terraform foundation: VPC 10.221.0.0/16 with public, app and db subnets, one NAT gateway, S3 gateway endpoint, DB NACL.
+- Security groups (internet to ALB to nodes to DB), public ALB to the Traefik NodePort 30080.
+- S3 bucket with a 30 day lifecycle on `backups/`, ECR repository with immutable tags.
+- SSM SecureString placeholders and `ops/set-secrets.sh` that sets strong values without printing them.
+- CloudWatch log groups with 30 day retention and a saved request_id query.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

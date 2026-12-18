@@ -82,7 +82,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S33 | Secrets in SSM | png | Parameter Store list with SecureString type, values hidden | `S33-set-secrets.txt` | txt done, png of Parameter Store still needed |
 | S34 | Delivery to pods | txt | ExternalSecret status SecretSynced, pod mounts `*_FILE` | | todo |
 | S35 | Rotation | txt | app_rw password changed in DB + SSM, sha256 before/after differs, app /readyz still ok | `S35-rotation.txt` | done |
-| S36 | Nothing in git or image | txt | gitleaks + `docker history` without secrets | `S36-nothing-in-git-or-image.txt` + S09 | done |
+| S36 | Nothing in git or image | txt | gitleaks + `docker history` without secrets | `S36-nothing-in-git-or-image.txt` + S09; accepted exception: GPG_KEY (public Python release key fingerprint from the base image) allowlisted in `.gitleaks.toml` with the reason | done |
 
 ## 8. Security checks (1.5 pt)
 

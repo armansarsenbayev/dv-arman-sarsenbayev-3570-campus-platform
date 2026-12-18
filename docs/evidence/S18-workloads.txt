@@ -1,0 +1,39 @@
+$ [server via SSM] kubectl get deploy,svc,ingress,hpa,pdb -n dv-arman-sarsenbayev-3570; kubectl get pods -A -o wide
+NAME                                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/dv-arman-sarsenbayev-3570-app   2/2     2            2           10m
+
+NAME                                    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+service/dv-arman-sarsenbayev-3570-app   ClusterIP   10.43.246.194   <none>        80/TCP    10m
+
+NAME                                                      CLASS     HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/dv-arman-sarsenbayev-3570-app   traefik   *                 80      10m
+
+NAME                                                                REFERENCE                                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 4%/50%   2         6         2          10m
+
+NAME                                                       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/dv-arman-sarsenbayev-3570-app   1               N/A               1                     10m
+NAMESPACE                           NAME                                                              READY   STATUS      RESTARTS      AGE   IP              NODE               NOMINATED NODE   READINESS GATES
+dv-arman-sarsenbayev-3570-logging   dv-arman-sarsenbayev-3570-fluent-bit-lxbnp                        1/1     Running     0             10m   10.42.1.3       ip-10-221-11-166   <none>           <none>
+dv-arman-sarsenbayev-3570-logging   dv-arman-sarsenbayev-3570-fluent-bit-vqg7k                        1/1     Running     0             10m   10.42.0.12      ip-10-221-10-10    <none>           <none>
+dv-arman-sarsenbayev-3570-mon       dv-arman-sarsenbayev-3570-grafana-58cd4d754b-pf945                2/2     Running     0             10m   10.42.0.14      ip-10-221-10-10    <none>           <none>
+dv-arman-sarsenbayev-3570-mon       dv-arman-sarsenbayev-3570-prometheus-alertmanager-0               2/2     Running     0             10m   10.42.0.18      ip-10-221-10-10    <none>           <none>
+dv-arman-sarsenbayev-3570-mon       dv-arman-sarsenbayev-3570-prometheus-kube-state-metrics-f9ghq6p   1/1     Running     0             10m   10.42.0.15      ip-10-221-10-10    <none>           <none>
+dv-arman-sarsenbayev-3570-mon       dv-arman-sarsenbayev-3570-prometheus-prometheus-node-exporwgvv7   1/1     Running     0             10m   10.221.10.10    ip-10-221-10-10    <none>           <none>
+dv-arman-sarsenbayev-3570-mon       dv-arman-sarsenbayev-3570-prometheus-prometheus-node-exporzt52v   1/1     Running     0             10m   10.221.11.166   ip-10-221-11-166   <none>           <none>
+dv-arman-sarsenbayev-3570-mon       dv-arman-sarsenbayev-3570-prometheus-server-6d4476cd79-vkhb9      2/2     Running     0             10m   10.42.0.19      ip-10-221-10-10    <none>           <none>
+dv-arman-sarsenbayev-3570           dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d                     1/1     Running     0             10m   10.42.0.13      ip-10-221-10-10    <none>           <none>
+dv-arman-sarsenbayev-3570           dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss                     1/1     Running     0             10m   10.42.1.4       ip-10-221-11-166   <none>           <none>
+kube-system                         coredns-b665f9f77-l79jc                                           1/1     Running     0             28m   10.42.0.5       ip-10-221-10-10    <none>           <none>
+kube-system                         helm-install-dv-arman-sarsenbayev-3570-fluent-bit-xvcpd           0/1     Completed   0             10m   10.42.0.11      ip-10-221-10-10    <none>           <none>
+kube-system                         helm-install-dv-arman-sarsenbayev-3570-grafana-dtvbm              0/1     Completed   0             10m   10.42.0.9       ip-10-221-10-10    <none>           <none>
+kube-system                         helm-install-dv-arman-sarsenbayev-3570-prometheus-5nwqk           0/1     Completed   0             10m   10.42.0.10      ip-10-221-10-10    <none>           <none>
+kube-system                         helm-install-gateway-api-crd-wmdpm                                0/1     Completed   0             28m   10.42.0.4       ip-10-221-10-10    <none>           <none>
+kube-system                         helm-install-traefik-crd-t6lch                                    0/1     Completed   0             28m   10.42.0.6       ip-10-221-10-10    <none>           <none>
+kube-system                         helm-install-traefik-pvnmk                                        0/1     Completed   2 (28m ago)   28m   10.42.0.7       ip-10-221-10-10    <none>           <none>
+kube-system                         local-path-provisioner-6bdf7ff66-qp2dk                            1/1     Running     0             28m   10.42.0.3       ip-10-221-10-10    <none>           <none>
+kube-system                         metrics-server-7ff696777f-tp55q                                   1/1     Running     0             28m   10.42.0.2       ip-10-221-10-10    <none>           <none>
+kube-system                         traefik-6989947c5-9tts5                                           1/1     Running     0             28m   10.42.0.8       ip-10-221-10-10    <none>           <none>
+kube-system                         traefik-6989947c5-csjms                                           1/1     Running     0             28m   10.42.1.2       ip-10-221-11-166   <none>           <none>
+
+

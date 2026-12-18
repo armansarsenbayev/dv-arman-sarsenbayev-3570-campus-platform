@@ -1,0 +1,18 @@
+$ [server via SSM] hostname; head -n 1 /var/log/user-data.log; grep -E "=== user data done" /var/log/user-data.log
+ip-10-221-10-10
+=== user data start 2026-12-18T09:38:30+00:00, role=k3s-server
+=== user data done 2026-12-18T09:39:21+00:00, role=k3s-server
+
+
+$ [agent via SSM] hostname; head -n 1 /var/log/user-data.log; grep -E "=== user data done" /var/log/user-data.log
+ip-10-221-11-166
+=== user data start 2026-12-18T09:38:29+00:00, role=k3s-agent
+=== user data done 2026-12-18T09:39:30+00:00, role=k3s-agent
+
+
+$ [db via SSM] hostname; head -n 1 /var/log/user-data.log; grep -E "=== user data done" /var/log/user-data.log
+ip-10-221-20-10
+=== user data start 2026-12-18T09:50:49+00:00, role=postgresql
+=== user data done 2026-12-18T09:51:48+00:00, role=postgresql
+
+

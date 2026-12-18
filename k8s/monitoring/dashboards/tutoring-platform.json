@@ -1,0 +1,93 @@
+{
+  "uid": "dv-arman-sarsenbayev-3570",
+  "title": "Tutoring sessions platform (dv-arman-sarsenbayev-3570)",
+  "tags": ["dv-arman-sarsenbayev-3570", "red"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {"from": "now-30m", "to": "now"},
+  "panels": [
+    {"type": "row", "title": "App: RED (rate, errors, duration)", "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}},
+    {
+      "type": "timeseries", "title": "Request rate (req/s) by route",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 1},
+      "targets": [{"refId": "A", "expr": "sum by (route) (rate(http_requests_total{route!=\"/metrics\"}[1m]))", "legendFormat": "{{route}}"}]
+    },
+    {
+      "type": "timeseries", "title": "5xx error rate (%) (alert > 2 %)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 1},
+      "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 2}]}, "custom": {"thresholdsStyle": {"mode": "line"}}}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "(100 * sum(rate(http_requests_total{status=~\"5..\"}[1m])) / clamp_min(sum(rate(http_requests_total[1m])), 0.001)) or vector(0)", "legendFormat": "5xx %"}]
+    },
+    {
+      "type": "timeseries", "title": "Latency p50 / p95 (ms) (alert p95 > 400 ms)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 1},
+      "fieldConfig": {"defaults": {"unit": "ms", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 400}]}, "custom": {"thresholdsStyle": {"mode": "line"}}}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "1000 * histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket{route!=\"/metrics\"}[1m])))", "legendFormat": "p50"},
+        {"refId": "B", "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!=\"/metrics\"}[1m])))", "legendFormat": "p95"}
+      ]
+    },
+    {"type": "row", "title": "Kubernetes: pods and restarts", "gridPos": {"h": 1, "w": 24, "x": 0, "y": 9}},
+    {
+      "type": "timeseries", "title": "App pods available / desired (HPA)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 7, "w": 8, "x": 0, "y": 10},
+      "targets": [
+        {"refId": "A", "expr": "kube_deployment_status_replicas_available{deployment=\"dv-arman-sarsenbayev-3570-app\"}", "legendFormat": "available"},
+        {"refId": "B", "expr": "kube_horizontalpodautoscaler_status_desired_replicas{horizontalpodautoscaler=\"dv-arman-sarsenbayev-3570-app\"}", "legendFormat": "HPA desired"}
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Pod restarts (10 min)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 7, "w": 8, "x": 8, "y": 10},
+      "targets": [{"refId": "A", "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"dv-arman-sarsenbayev-3570\"}[10m])) or vector(0)", "legendFormat": "{{pod}}"}]
+    },
+    {
+      "type": "timeseries", "title": "App CPU per pod (cores, HPA target 50 % of 100m)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 7, "w": 8, "x": 16, "y": 10},
+      "targets": [{"refId": "A", "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"dv-arman-sarsenbayev-3570\", container=\"app\"}[1m]))", "legendFormat": "{{pod}}"}]
+    },
+    {"type": "row", "title": "Nodes", "gridPos": {"h": 1, "w": 24, "x": 0, "y": 17}},
+    {
+      "type": "timeseries", "title": "Node CPU used (%)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 18},
+      "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])))", "legendFormat": "{{instance}}"}]
+    },
+    {
+      "type": "timeseries", "title": "Node memory used (%)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 18},
+      "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)", "legendFormat": "{{instance}}"}]
+    },
+    {"type": "row", "title": "Database (PostgreSQL VM)", "gridPos": {"h": 1, "w": 24, "x": 0, "y": 25}},
+    {
+      "type": "stat", "title": "PostgreSQL up",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 26},
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}]}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "max(pg_up) or vector(0)"}]
+    },
+    {
+      "type": "timeseries", "title": "DB connections by state",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 9, "x": 6, "y": 26},
+      "targets": [{"refId": "A", "expr": "sum by (state) (pg_stat_activity_count{datname=\"campus\"})", "legendFormat": "{{state}}"}]
+    },
+    {
+      "type": "stat", "title": "Tutoring sessions stored (SQL as app_ro)",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "postgres-ro"},
+      "gridPos": {"h": 6, "w": 9, "x": 15, "y": 26},
+      "targets": [{"refId": "A", "format": "table", "rawQuery": true, "editorMode": "code", "rawSql": "SELECT count(*) AS sessions FROM items"}]
+    }
+  ]
+}

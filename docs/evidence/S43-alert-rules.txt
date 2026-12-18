@@ -1,0 +1,8 @@
+$ [server via SSM] curl -s localhost:30090/api/v1/rules | python3 -c 'import json,sys; [print(r["name"], "|", r["query"], "| state:", r.get("state")) for g in json.load(sys.stdin)["data"]["groups"] for r in g["rules"]]'
+HighErrorRate | 100 * sum(rate(http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001) > 2 | state: inactive
+HighLatencyP95 | 1000 * histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!="/metrics"}[5m]))) > 400 | state: inactive
+PodRestarting | increase(kube_pod_container_status_restarts_total{namespace="dv-arman-sarsenbayev-3570"}[10m]) > 2 | state: inactive
+PostgresDown | pg_up == 0 or absent(pg_up) | state: inactive
+AppReplicasMissing | kube_deployment_status_replicas_available{deployment="dv-arman-sarsenbayev-3570-app"} < 1 | state: inactive
+
+

@@ -1,0 +1,17 @@
+# Monitoring: applied by deploy-app.sh before the app (kubectl apply -k).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - prometheus.yaml
+  - grafana.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_dashboard: "1"
+configMapGenerator:
+  # exported Grafana dashboard, loaded by the Grafana sidecar
+  - name: dv-arman-sarsenbayev-3570-dashboard
+    namespace: dv-arman-sarsenbayev-3570-mon
+    files:
+      - dashboards/tutoring-platform.json

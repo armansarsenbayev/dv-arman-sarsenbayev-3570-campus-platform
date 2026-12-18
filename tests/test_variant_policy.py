@@ -7,6 +7,7 @@ This test scans every tracked file, so a new copy is checked automatically.
 """
 
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -25,11 +26,17 @@ MIN_LEN = int(tfvar("password_min_length"))
 REQUIRE_SYMBOL = tfvar("password_require_symbol") == "true"
 
 
+IGNORED_DIRS = {".git", ".venv", ".terraform", "__pycache__", ".pytest_cache", ".ruff_cache", "tests"}
+
+
 def tracked_files() -> list[Path]:
-    # fixed command without user input, git is on PATH in CI and locally
-    cmd = ["git", "ls-files"]
-    out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout  # noqa: S603, S607
-    files = [ROOT / f for f in out.splitlines()]
+    if shutil.which("git") and (ROOT / ".git").exists():
+        # fixed command without user input
+        cmd = ["git", "ls-files"]
+        out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout  # noqa: S603, S607
+        files = [ROOT / f for f in out.splitlines()]
+    else:  # e.g. a slim test container without git: scan the working tree
+        files = [f for f in ROOT.rglob("*") if not IGNORED_DIRS & set(f.relative_to(ROOT).parts)]
     return [f for f in files if f.is_file() and f.suffix not in SKIP_SUFFIXES and "tests" not in f.parts]
 
 

@@ -1,0 +1,19 @@
+# From my laptop (WSL, home internet), 2026-12-18T11:54:09Z. The DB VM has no public IP at all.
+$ aws ec2 describe-instances: public IP of dv-arman-sarsenbayev-3570-postgres
+10.221.20.10	none
+
+TCP probes (bash /dev/tcp, timeout 5 s):
+CLOSED  10.221.20.10:5432 (no connection within 5 s)
+CLOSED  dv-arman-sarsenbayev-3570-alb-47702943.us-east-1.elb.amazonaws.com:5432 (no connection within 5 s)
+CLOSED  3.95.81.144:5432 (no connection within 5 s)
+CLOSED  dv-arman-sarsenbayev-3570-alb-47702943.us-east-1.elb.amazonaws.com:22 (no connection within 5 s)
+CLOSED  3.95.81.144:22 (no connection within 5 s)
+OPEN    dv-arman-sarsenbayev-3570-alb-47702943.us-east-1.elb.amazonaws.com:80
+
+$ psql 'host=10.221.20.10 port=5432 dbname=campus user=app_ro connect_timeout=5' (from the laptop, in docker)
+Status: Downloaded newer image for postgres:18-alpine
+psql: error: connection to server at "10.221.20.10", port 5432 failed: timeout expired
+
+From inside the VPC the DB answers only to the k3s nodes (SG source = nodes SG):
+agent -> 10.221.20.10:5432 OPEN
+

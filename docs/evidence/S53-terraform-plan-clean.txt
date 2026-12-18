@@ -1,0 +1,13 @@
+# Before this plan: 2 S3 objects (ops/backup.sh, ops/restore.sh) lost their default tags when I
+# uploaded the fixed scripts with 'aws s3 cp' by hand. 'terraform apply' put the tags back
+# (Apply complete! Resources: 0 added, 2 changed, 0 destroyed.). Lesson: deliver files through Terraform.
+
+$ terraform plan -detailed-exitcode   (2026-12-18T12:06:43Z)
+Acquiring state lock. This may take a few moments...
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+Releasing state lock. This may take a few moments...
+exit code: 0 (0 = no changes, 2 = changes)

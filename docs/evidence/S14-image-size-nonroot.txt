@@ -1,0 +1,12 @@
+$ grep FROM Dockerfile (multi-stage)
+3:FROM python:3.12-slim AS build
+10:FROM python:3.12-slim
+21:USER app
+
+$ docker image ls local/tutoring:check
+uncompressed size: 487MB
+$ aws ecr describe-images (compressed size in the registry)
+v0.2.0, bf7a6a05fd83: 111.0 MB compressed
+
+$ docker run --rm local/tutoring:check id
+uid=10001(app) gid=10001(app) groups=10001(app)

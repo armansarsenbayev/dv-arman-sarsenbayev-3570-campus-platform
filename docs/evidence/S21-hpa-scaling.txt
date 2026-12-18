@@ -1,0 +1,77 @@
+=== 10:46:20 UTC before load
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 5%/50%   2     6     2     49m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+
+=== 10:47:41 UTC under load (1)
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 5%/50%   2     6     2     50m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+
+=== 10:50:13 UTC under load (2)
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 85%/50%   2     6     6     53m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-l9j2v Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mv5rk Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-w9fc2 Running ip-10-221-11-166
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-wpppc Running ip-10-221-11-166
+
+=== 10:52:23 UTC under load (3)
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 21%/50%   2     6     6     55m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-l9j2v Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mv5rk Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-w9fc2 Running ip-10-221-11-166
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-wpppc Running ip-10-221-11-166
+
+=== 10:53:45 UTC under load (4)
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 4%/50%   2     6     2     56m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+
+=== 10:55:13 UTC under load (5)
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 5%/50%   2     6     2     58m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+
+=== 10:56:42 UTC under load (6)
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 5%/50%   2     6     2     59m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+
+=== k6 summary
+  █ THRESHOLDS 
+    http_req_duration
+    ✓ 'p(95)<400' p(95)=330.84ms
+    http_req_failed
+    ✓ 'rate<0.02' rate=0.00%
+    checks_total.......: 27680   122.9862/s
+    checks_succeeded...: 100.00% 27680 out of 27680
+    checks_failed......: 0.00%   0 out of 27680
+    ✓ list 200
+    ✓ check 200
+    http_req_duration..............: avg=238.43ms p(95)=330.84ms max=1.76s
+    http_req_failed................: 0.00%  0 out of 27680
+    http_reqs......................: 27680  122.9862/s
+    vus_max........................: 40     min=40         max=40
+=== 10:58:31 UTC after load (+60 s)
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 4%/50%   2     6     2     61m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+
+=== 11:00:35 UTC after load (+120 s)
+dv-arman-sarsenbayev-3570-app   Deployment/dv-arman-sarsenbayev-3570-app   cpu: 5%/50%   2     6     2     63m
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-lhw8d Running ip-10-221-10-10
+  dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss Running ip-10-221-11-166
+
+=== HPA events
+Events:
+  Type    Reason             Age    From                       Message
+  ----    ------             ----   ----                       -------
+  Normal  SuccessfulRescale  11m    horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal  SuccessfulRescale  11m    horizontal-pod-autoscaler  New size: 6; reason: cpu resource utilization (percentage of request) above target
+  Normal  SuccessfulRescale  7m33s  horizontal-pod-autoscaler  New size: 3; reason: All metrics below target
+  Normal  SuccessfulRescale  7m18s  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+

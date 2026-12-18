@@ -14,6 +14,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Evidence checklist in `docs/evidence/CHECKLIST.md`.
 - Issue and pull request templates.
 
+- `ops/backup.sh`, `ops/restore.sh`, `ops/healthcheck.sh` with usage, `set -euo pipefail` and exit codes.
+- shellcheck job in CI.
+
 ### Changed
 
 - `.gitignore` also covers kubeconfig files, Terraform plans and AWS credential files.

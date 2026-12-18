@@ -1,0 +1,52 @@
+# Rollback in one workflow run: Actions > rollback > Run workflow >
+#   "Use workflow from: Tags > v0.2.0" (any release tag) > input tag.
+# The Environment "production" accepts deployments only from tags v*, so a run
+# started from a branch is rejected: prod is changed only from a released commit.
+# Redeploys an image that is already in ECR (a semver tag like v0.2.0 or a git SHA).
+# Same as running on a laptop:  scripts/release.sh <tag>
+# Emergency without CI (on the k3s server through SSM):
+#   kubectl -n dv-arman-sarsenbayev-3570 rollout undo deployment/dv-arman-sarsenbayev-3570-app
+name: rollback
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag in ECR to deploy (e.g. v0.2.0 or a 12-char git SHA)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cluster
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      AWS_DEFAULT_REGION: us-east-1
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the input
+        run: |
+          [[ "$TAG" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-f]{12})$ ]] || { echo "bad tag: $TAG"; exit 1; }
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+      - name: Redeploy the old image
+        run: bash scripts/release.sh "$TAG"
+      - name: Smoke test through the ALB
+        run: |
+          URL=$(aws elbv2 describe-load-balancers --names dv-arman-sarsenbayev-3570-alb \
+            --query 'LoadBalancers[0].DNSName' --output text)
+          bash ops/healthcheck.sh "http://$URL"
+          echo "Rolled back to \`$TAG\`" >> "$GITHUB_STEP_SUMMARY"

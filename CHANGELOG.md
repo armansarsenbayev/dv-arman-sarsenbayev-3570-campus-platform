@@ -8,6 +8,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- Tutoring sessions theme: `APP_NAME` default, optional `tutor`, `starts_at` and `location` fields on items.
+- `PASSWORD_REQUIRE_SYMBOL` setting; the checker requires 14 characters and a symbol by default.
 - Variant table in the README and variant values in `infra/terraform.tfvars`.
 - Evidence checklist in `docs/evidence/CHECKLIST.md`.
 - Issue and pull request templates.

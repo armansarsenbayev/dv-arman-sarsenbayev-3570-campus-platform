@@ -1,0 +1,12 @@
+# gitleaks: default rules plus a small allowlist for documented local-only placeholders.
+# Real secrets never live in the repo: they are set by ops/set-secrets.sh in SSM Parameter Store.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "test fixtures, local-only example values and provider checksums"
+paths = [
+  '''^tests/''',
+  '''^\.env\.example$''',
+  '''\.terraform\.lock\.hcl$''',
+]

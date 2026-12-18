@@ -1,0 +1,51 @@
+# Release: a tag v* gives the tested image (git SHA tag from main) the semver tag
+# and deploys it to "prod". The job uses the GitHub Environment "production",
+# which needs an approval from the required reviewer before it starts.
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cluster
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.url.outputs.url }}
+    env:
+      AWS_DEFAULT_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+      - name: Image for this commit (build only if main never built it)
+        run: |
+          SHA=$(git rev-parse --short=12 HEAD)
+          if ! aws ecr describe-images --repository-name dv-arman-sarsenbayev-3570-campus-app \
+               --image-ids imageTag="$SHA" >/dev/null 2>&1; then
+            bash scripts/release.sh   # builds, pushes and deploys the SHA tag
+          fi
+          bash scripts/tag-image.sh "$SHA" "$GITHUB_REF_NAME"
+      - name: Deploy the semver tag
+        run: bash scripts/release.sh "$GITHUB_REF_NAME" "$(git rev-parse --short=12 HEAD)"
+      - id: url
+        name: Smoke test through the ALB
+        run: |
+          URL=$(aws elbv2 describe-load-balancers --names dv-arman-sarsenbayev-3570-alb \
+            --query 'LoadBalancers[0].DNSName' --output text)
+          bash ops/healthcheck.sh "http://$URL"
+          echo "url=http://$URL" >> "$GITHUB_OUTPUT"
+          echo "Released \`$GITHUB_REF_NAME\` to http://$URL" >> "$GITHUB_STEP_SUMMARY"

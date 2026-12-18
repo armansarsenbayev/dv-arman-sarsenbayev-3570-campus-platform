@@ -1,0 +1,40 @@
+# CD: every merge to main builds the image, pushes it to ECR with the git SHA tag
+# and deploys it to the k3s cluster through SSM Run Command (scripts/release.sh).
+# Runs on GitHub-hosted runners with short-lived Learner Lab keys (ADR 0005).
+# Only push events: pull request code never sees these secrets.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cluster
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_DEFAULT_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+      - name: Build, push (SHA tag) and deploy
+        run: bash scripts/release.sh
+      - name: Smoke test through the ALB
+        run: |
+          URL=$(aws elbv2 describe-load-balancers --names dv-arman-sarsenbayev-3570-alb \
+            --query 'LoadBalancers[0].DNSName' --output text)
+          bash ops/healthcheck.sh "http://$URL"
+          echo "Deployed \`$(git rev-parse --short=12 HEAD)\` to http://$URL" >> "$GITHUB_STEP_SUMMARY"

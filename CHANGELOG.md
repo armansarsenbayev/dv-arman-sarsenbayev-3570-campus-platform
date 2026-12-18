@@ -27,6 +27,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Logging: Fluent Bit DaemonSet ships pod logs and the k3s journal to CloudWatch Logs with the node role; `auto_create_group` off, groups from Terraform with 30 day retention.
 
+- CD: `deploy` workflow on every merge to main (build, push SHA tag, deploy through SSM, smoke test).
+- Release: `release` workflow on tags `v*` in the GitHub Environment `production` (approval), semver tag on the tested image.
+- Rollback: `rollback` workflow (one run, any tag in ECR); `scripts/gh-lab-secrets.sh on|off` for short-lived lab keys.
+
 ### Removed
 
 - `app/sql/postgres_roles.sql`: replaced by `sql/roles.postgresql.sql` (app_rw no longer gets CREATE).

@@ -22,7 +22,15 @@ ID=$(aws ec2 describe-instances --region "$REGION" \
   --query 'Reservations[0].Instances[0].InstanceId' --output text)
 [ -n "$ID" ] && [ "$ID" != None ] || { echo "ssm-run: ERROR: no running $NAME" >&2; exit 1; }
 
-PARAMS=$(python3 -c 'import json,sys; print(json.dumps({"commands": ["export KUBECONFIG=/etc/rancher/k3s/k3s.yaml", sys.argv[1]]}))' "$2")
+# AWS-RunShellScript runs the commands with /bin/sh (dash on Ubuntu). We wrap the
+# command in a temp file and run it with bash, so bash features (pipefail, [[ ]],
+# process substitution) work the same as on a laptop.
+PARAMS=$(python3 -c '
+import json, sys
+cmd = sys.argv[1]
+wrapped = ("f=$(mktemp); cat > \"$f\" <<'"'"'SSM_RUN_EOF'"'"'\n" + cmd + "\nSSM_RUN_EOF\n"
+           "KUBECONFIG=/etc/rancher/k3s/k3s.yaml bash \"$f\"; rc=$?; rm -f \"$f\"; exit $rc")
+print(json.dumps({"commands": [wrapped]}))' "$2")
 CMD=$(aws ssm send-command --region "$REGION" --instance-ids "$ID" --document-name AWS-RunShellScript \
   --timeout-seconds 900 --parameters "$PARAMS" --query Command.CommandId --output text)
 

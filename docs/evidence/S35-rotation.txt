@@ -1,0 +1,115 @@
+# Rotation of the app_rw password. No value is printed anywhere; only versions, times and sha256 prefixes.
+== 11:31:35 UTC SSM parameter BEFORE (name, type, version, last modified)
+/dv-arman-sarsenbayev-3570/db/app_rw_password	SecureString	2	2026-12-18T14:10:05.412000+05:00
+== 11:32:08 UTC request counter started (GET /api/items every 0.2 s)
+== 11:32:18 UTC 1) new password generated locally and written to SSM (ops/set-secrets.sh -r)
+keep    /dv-arman-sarsenbayev-3570/db/admin_password (already set)
+set     /dv-arman-sarsenbayev-3570/db/app_rw_password sha256:1a55aa9e3ab7 length:24
+keep    /dv-arman-sarsenbayev-3570/db/app_ro_password (already set)
+keep    /dv-arman-sarsenbayev-3570/app/secret_key (already set)
+keep    /dv-arman-sarsenbayev-3570/k3s/token (already set)
+keep    /dv-arman-sarsenbayev-3570/grafana/admin_password (already set)
+set-secrets: done
+/dv-arman-sarsenbayev-3570/db/app_rw_password	SecureString	3	2026-12-18T16:32:35.565000+05:00
+== 11:33:01 UTC 2) ALTER ROLE on the DB VM (reads SSM itself, SET log_statement = 'none')
+
+/var/lib/amazon/ssm/i-0cd2a14b1a34efc10/document/orchestration/2d257e5c-fc3d-4bc7-a8ef-c7239e37eabd/awsrunShellScript/0.awsrunShellScript/_script.sh: 2: set: Illegal option -o pipefail
+failed to run commands: exit status 2
+== 11:33:43 UTC 3) sync SSM -> Kubernetes Secret, 4) rollout restart
+
+/var/lib/amazon/ssm/i-087690c25c95f74a1/document/orchestration/8c22e4b6-5315-4bbb-aa47-0316808c485a/awsrunShellScript/0.awsrunShellScript/_script.sh: 2: set: Illegal option -o pipefail
+failed to run commands: exit status 2
+== request counter (ALTER ROLE at 11:33:43, rollout done at 11:34:12 UTC)
+11:32:42 sent=50 ok=50 failed=0 version=v0.2.0
+11:33:18 sent=100 ok=100 failed=0 version=v0.2.0
+11:33:53 sent=150 ok=150 failed=0 version=v0.2.0
+
+=== 2026-12-18T11:34:27Z total=198 ok=198 failed=0 duration=140s
+    version v0.2.0: 150 answers
+== 11:34:28 UTC checks on the DB VM: old password fails, new works, no leak
+
+/var/lib/amazon/ssm/i-0cd2a14b1a34efc10/document/orchestration/5cc84351-1c62-4996-b801-cf971c07de15/awsrunShellScript/0.awsrunShellScript/_script.sh: 2: set: Illegal option -o pipefail
+failed to run commands: exit status 2
+== 11:34:56 UTC checks on the k3s server: Secret = SSM, new pods, no leak
+
+/var/lib/amazon/ssm/i-087690c25c95f74a1/document/orchestration/336b30cc-1907-4019-9fbc-2f9dad022560/awsrunShellScript/0.awsrunShellScript/_script.sh: 2: set: Illegal option -o pipefail
+failed to run commands: exit status 2
+== 11:35:25 UTC the site works
+GET /readyz -> 200
+POST /api/items:
+{"title":"Chemistry (after rotation)","description":"","tutor":"Student tutor","starts_at":"2026-12-23T11:00:00","location":"Room 220","id":11,"created_at":"2026-12-18T11:35:25.486061","attachment_name":null}
+== 11:35:26 UTC leak check outside the VMs (counts only)
+  SSM Run Command history (last 30 commands, parameters): 0
+  SSM Run Command outputs (last 30 invocations):        0
+  CloudWatch Logs pods + nodes since the start (746585 bytes scanned): 0
+== 11:35:57 UTC done
+
+# FIRST ATTEMPT RESULT: steps 2 to 4 did not run. AWS-RunShellScript uses /bin/sh (dash),
+# 'set -o pipefail' failed on line 2, so the DB and the Kubernetes Secret kept the OLD password
+# and the app kept working (counter 198/198 ok). SSM already had version 3.
+# Fix: scripts/ssm-run.sh now runs every command with bash. Second attempt below.
+
+== 11:38:13 UTC request counter started (GET /api/items every 0.2 s)
+== 11:38:23 UTC SSM parameter now (version 3 = the new password from the first attempt)
+/dv-arman-sarsenbayev-3570/db/app_rw_password	SecureString	3	2026-12-18T16:32:35.565000+05:00
+== 11:38:31 UTC 2) ALTER ROLE on the DB VM (reads SSM itself, SET log_statement = 'none')
+ALTER ROLE app_rw done at 11:38:41 UTC, new sha256 1a55aa9e3ab7, length 24
+
+== 11:38:58 UTC 3) sync SSM -> Kubernetes Secret, 4) rollout restart
+sync start 11:39:21 UTC
+secret/dv-arman-sarsenbayev-3570-app-secrets configured
+secret/dv-arman-sarsenbayev-3570-grafana unchanged
+secrets synced from SSM at 2026-12-18T11:39:26+00:00
+deployment.apps/dv-arman-sarsenbayev-3570-app restarted
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 old replicas are pending termination...
+deployment "dv-arman-sarsenbayev-3570-app" successfully rolled out
+rollout done 11:39:41 UTC
+
+== request counter (ALTER ROLE finished at 11:38:58, rollout finished at 11:39:51 UTC)
+11:38:51 sent=50 ok=50 failed=0 version=v0.2.0
+11:39:32 sent=100 ok=100 failed=0 version=v0.2.0
+
+=== 2026-12-18T11:40:07Z total=148 ok=148 failed=0 duration=114s
+    version v0.2.0: 100 answers
+== 11:40:07 UTC checks on the DB VM: old password fails, new works, no leak
+old (version 2) sha256 502d4b729902, current sha256 1a55aa9e3ab7
+--- login as app_rw with the OLD password:
+psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "app_rw"
+--- login as app_rw with the NEW password:
+logged in as app_rw, sessions: 7
+--- leak check on the DB VM (count of lines that contain the new or the old password):
+  PostgreSQL logs:        0
+  systemd journal (2 h):  0
+  SSM agent logs + output: 0
+  user-data log:          0
+
+== 11:40:59 UTC checks on the k3s server: Secret = SSM, new pods, no leak
+SSM value sha256:               1a55aa9e3ab7
+Kubernetes Secret value sha256: 1a55aa9e3ab7
+Secret last written (managedFields): 2026-12-18T11:39:23Z 
+--- app pods after rollout restart:
+NAME                                             READY   STATUS    RESTARTS   AGE    IP           NODE               NOMINATED NODE   READINESS GATES
+dv-arman-sarsenbayev-3570-app-7b975c47b7-b28l7   1/1     Running   0          109s   10.42.0.25   ip-10-221-10-10    <none>           <none>
+dv-arman-sarsenbayev-3570-app-7b975c47b7-rtz8c   1/1     Running   0          117s   10.42.1.10   ip-10-221-11-166   <none>           <none>
+4         <none>
+5         <none>
+
+--- leak check on the k3s server (lines containing the new password):
+  SSM agent logs + output: 0
+  systemd journal (2 h):   0
+  app pod logs (all pods): 0
+
+== 11:41:37 UTC the site works
+GET /readyz -> 200
+POST /api/items:
+{"title":"Biology (after rotation)","description":"","tutor":"Student tutor","starts_at":"2026-12-23T13:00:00","location":"Room 221","id":12,"created_at":"2026-12-18T11:41:37.643601","attachment_name":null}
+== 11:41:38 UTC leak check outside the VMs (counts only)
+  SSM Run Command history (last 40 commands, parameters): 0
+  SSM Run Command outputs (last 40 invocations):        0
+  CloudWatch Logs pods + nodes, last 14 min (1329940 bytes scanned): 0
+== 11:42:36 UTC done

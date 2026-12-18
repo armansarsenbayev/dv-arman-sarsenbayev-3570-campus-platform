@@ -31,6 +31,7 @@ def test_home_and_info_show_owner(client):
     info = client.get("/info").json()
     assert info["owner"] == "Test Student 123"
     assert info["db_engine"] == "sqlite"
+    assert info["tagline"] in client.get("/").text
 
 
 def test_items_crud(client):

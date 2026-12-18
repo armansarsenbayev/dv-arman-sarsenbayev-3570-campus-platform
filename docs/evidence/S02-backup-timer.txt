@@ -1,0 +1,17 @@
+$ [db via SSM] systemctl start pg-backup.service; systemctl status pg-backup.service --no-pager -n 0 | sed -n "1,4p"; systemctl list-timers pg-backup.timer --no-pager | head -2; systemctl cat pg-backup.timer | grep -E "OnCalendar|Persistent"; journalctl -u pg-backup.service --no-pager -o short-iso | grep -E "backup:|Failed|Finished" | tail -6
+○ pg-backup.service - PostgreSQL backup to s3://dv-arman-sarsenbayev-3570-files/backups/ (ops/backup.sh)
+     Loaded: loaded (/etc/systemd/system/pg-backup.service; static)
+     Active: inactive (dead) since Fri 2026-12-18 10:35:24 UTC; 11ms ago
+TriggeredBy: ● pg-backup.timer
+NEXT                        LEFT LAST PASSED UNIT            ACTIVATES
+Sat 2026-12-19 05:11:00 UTC  18h -         - pg-backup.timer pg-backup.service
+OnCalendar=*-*-* 05:11:00 UTC
+Persistent=true
+2026-12-18T10:24:06+00:00 ip-10-221-20-10 systemd[1]: pg-backup.service: Failed with result 'exit-code'.
+2026-12-18T10:24:06+00:00 ip-10-221-20-10 systemd[1]: Failed to start pg-backup.service - PostgreSQL backup to s3://dv-arman-sarsenbayev-3570-files/backups/ (ops/backup.sh).
+2026-12-18T10:35:23+00:00 ip-10-221-20-10 backup.sh[5777]: backup: dumping database campus
+2026-12-18T10:35:23+00:00 ip-10-221-20-10 backup.sh[5777]: backup: uploading 8641 bytes to s3://dv-arman-sarsenbayev-3570-files/backups/campus-20261218T103523Z.dump
+2026-12-18T10:35:24+00:00 ip-10-221-20-10 backup.sh[5777]: backup: done s3://dv-arman-sarsenbayev-3570-files/backups/campus-20261218T103523Z.dump
+2026-12-18T10:35:24+00:00 ip-10-221-20-10 systemd[1]: Finished pg-backup.service - PostgreSQL backup to s3://dv-arman-sarsenbayev-3570-files/backups/ (ops/backup.sh).
+
+

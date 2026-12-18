@@ -1,0 +1,19 @@
+HTTP/1.1 201 Created
+Date: Fri, 18 Dec 2026 10:43:34 GMT
+Content-Type: application/json
+Content-Length: 192
+Connec
+request_id = 3d32945dc34f4d7c
+$ aws logs start-query --log-group-name /dv-arman-sarsenbayev-3570/pods (saved query: dv-arman-sarsenbayev-3570/trace-request-id)
+fields @timestamp, kubernetes.pod_name, kubernetes.host, log_processed.method, log_processed.path, log_processed.status, log_processed.duration_ms
+| filter log_processed.request_id = "3d32945dc34f4d7c"
+| sort @timestamp asc
+results (timestamp | pod | node | method | path | status | ms):
+2026-12-18 10:43:34.504 | dv-arman-sarsenbayev-3570-app-7bc49bc96-mm8ss | ip-10-221-11-166 | POST | /api/items | 201 | 8.3
+
+$ aws logs describe-query-definitions
+-----------------------------------------------------------------------------------
+|                            DescribeQueryDefinitions                             |
++---------------------------------------------+-----------------------------------+
+|  dv-arman-sarsenbayev-3570/trace-request-id |  /dv-arman-sarsenbayev-3570/pods  |
++---------------------------------------------+-----------------------------------+

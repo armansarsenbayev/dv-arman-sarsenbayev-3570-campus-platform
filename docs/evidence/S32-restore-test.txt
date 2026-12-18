@@ -1,0 +1,45 @@
+Backups in S3: 1
+
+$ [db via SSM] echo -n 'BEFORE: '; echo $(runuser -u postgres -- psql -X -tA -d campus <<'SQL'
+SELECT count(*) || ' sessions: ' || string_agg(title, ', ' ORDER BY id) FROM items;
+SQL
+)
+BEFORE: 4 sessions: Linear algebra, Physics, Databases, English B2
+
+
+$ [db via SSM] echo 'Simulate data loss (as admin, the table owner):'; runuser -u postgres -- psql -X -e -d campus <<'SQL'
+SET ROLE admin;
+DELETE FROM items;
+SELECT count(*) AS sessions_after_loss FROM items;
+SQL
+Simulate data loss (as admin, the table owner):
+SET ROLE admin;
+SET
+DELETE FROM items;
+DELETE 4
+SELECT count(*) AS sessions_after_loss FROM items;
+ sessions_after_loss 
+---------------------
+                   0
+(1 row)
+
+
+
+$ curl http://dv-arman-sarsenbayev-3570-alb-47702943.us-east-1.elb.amazonaws.com/api/items  (the app sees the loss)
+[]
+
+$ [db via SSM] . /etc/default/platform; /opt/ops/restore.sh -y -b "$BUCKET" -d campus
+restore: downloading s3://dv-arman-sarsenbayev-3570-files/backups/campus-20261218T103523Z.dump
+restore: restoring into database campus
+restore: done from backups/campus-20261218T103523Z.dump
+
+
+$ [db via SSM] echo -n 'AFTER: '; echo $(runuser -u postgres -- psql -X -tA -d campus <<'SQL'
+SELECT count(*) || ' sessions: ' || string_agg(title, ', ' ORDER BY id) FROM items;
+SQL
+)
+AFTER: 4 sessions: Linear algebra, Physics, Databases, English B2
+
+
+$ curl http://dv-arman-sarsenbayev-3570-alb-47702943.us-east-1.elb.amazonaws.com/api/items  (the app sees the data again)
+4 items: Linear algebra, Physics, Databases, English B2

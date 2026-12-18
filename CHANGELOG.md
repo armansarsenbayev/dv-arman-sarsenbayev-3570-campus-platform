@@ -25,6 +25,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Alert rules: 5xx rate above 2 %, p95 latency above 400 ms, pod restarts, Postgres down, no app replicas.
 - Grafana dashboard JSON in the repo (RED, pods and restarts, node CPU and memory, DB health, sessions as app_ro).
 
+- Logging: Fluent Bit DaemonSet ships pod logs and the k3s journal to CloudWatch Logs with the node role; `auto_create_group` off, groups from Terraform with 30 day retention.
+
 ### Removed
 
 - `app/sql/postgres_roles.sql`: replaced by `sql/roles.postgresql.sql` (app_rw no longer gets CREATE).

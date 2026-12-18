@@ -1,0 +1,74 @@
+# Fluent Bit DaemonSet (variant logging_stack = cloud-logging-fluentbit), installed by the
+# k3s Helm controller. One pod per node reads all container logs and the k3s journal,
+# adds Kubernetes metadata and ships them to CloudWatch Logs with the node role
+# (LabInstanceProfile through IMDSv2, hop limit 2). No AWS keys anywhere.
+# The log groups are created by Terraform (retention 30 days): auto_create_group is Off,
+# so a destroy never leaves a group that Fluent Bit re-created (CSS4005 lesson 13).
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: dv-arman-sarsenbayev-3570-fluent-bit
+  namespace: kube-system
+spec:
+  repo: https://fluent.github.io/helm-charts
+  chart: fluent-bit
+  version: 0.59.0
+  targetNamespace: dv-arman-sarsenbayev-3570-logging
+  createNamespace: true
+  valuesContent: |-
+    resources:
+      requests: {cpu: 20m, memory: 48Mi}
+      limits: {memory: 128Mi}
+    config:
+      service: |
+        [SERVICE]
+            Daemon       Off
+            Flush        5
+            Log_Level    info
+            Parsers_File /fluent-bit/etc/parsers.conf
+            HTTP_Server  On
+            HTTP_Listen  0.0.0.0
+            HTTP_Port    2020
+            Health_Check On
+      inputs: |
+        [INPUT]
+            Name              tail
+            Path              /var/log/containers/*.log
+            Exclude_Path      /var/log/containers/*fluent-bit*.log
+            multiline.parser  cri
+            Tag               kube.*
+            Mem_Buf_Limit     10MB
+            Skip_Long_Lines   On
+        [INPUT]
+            Name            systemd
+            Tag             host.*
+            Systemd_Filter  _SYSTEMD_UNIT=k3s.service
+            Systemd_Filter  _SYSTEMD_UNIT=k3s-agent.service
+            Read_From_Tail  On
+      filters: |
+        [FILTER]
+            Name                kubernetes
+            Match               kube.*
+            Merge_Log           On
+            Merge_Log_Key       log_processed
+            Keep_Log            Off
+            K8S-Logging.Parser  On
+            K8S-Logging.Exclude On
+            Labels              Off
+            Annotations         Off
+      outputs: |
+        [OUTPUT]
+            Name                cloudwatch_logs
+            Match               kube.*
+            region              us-east-1
+            log_group_name      /dv-arman-sarsenbayev-3570/pods
+            log_stream_prefix   pod-
+            log_stream_template $kubernetes['namespace_name'].$kubernetes['pod_name'].$kubernetes['container_name']
+            auto_create_group   Off
+        [OUTPUT]
+            Name                cloudwatch_logs
+            Match               host.*
+            region              us-east-1
+            log_group_name      /dv-arman-sarsenbayev-3570/nodes
+            log_stream_prefix   node-
+            auto_create_group   Off

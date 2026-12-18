@@ -1,0 +1,16 @@
+$ [server via SSM] kubectl get ds,pods -n dv-arman-sarsenbayev-3570-logging -o wide
+NAME                                                  DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE   CONTAINERS   IMAGES                                    SELECTOR
+daemonset.apps/dv-arman-sarsenbayev-3570-fluent-bit   2         2         2       2            2           <none>          13m   fluent-bit   cr.fluentbit.io/fluent/fluent-bit:5.2.1   app.kubernetes.io/instance=dv-arman-sarsenbayev-3570-fluent-bit,app.kubernetes.io/name=fluent-bit
+
+NAME                                             READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+pod/dv-arman-sarsenbayev-3570-fluent-bit-lxbnp   1/1     Running   0          13m   10.42.1.3    ip-10-221-11-166   <none>           <none>
+pod/dv-arman-sarsenbayev-3570-fluent-bit-vqg7k   1/1     Running   0          13m   10.42.0.12   ip-10-221-10-10    <none>           <none>
+
+
+$ aws logs describe-log-groups
+-------------------------------------------------
+|               DescribeLogGroups               |
++------------------------------------+-----+----+
+|  /dv-arman-sarsenbayev-3570/nodes  |  30 |  0 |
+|  /dv-arman-sarsenbayev-3570/pods   |  30 |  0 |
++------------------------------------+-----+----+

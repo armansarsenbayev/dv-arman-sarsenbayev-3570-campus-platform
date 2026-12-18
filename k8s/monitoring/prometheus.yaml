@@ -1,0 +1,92 @@
+# Prometheus community chart, installed by the k3s Helm controller.
+# Includes Alertmanager, node-exporter (every node) and kube-state-metrics.
+# Scrapes: app pods (prometheus.io/* annotations), node-exporter, kube-state-metrics,
+# and postgres_exporter on the DB VM (10.221.20.10:9187).
+# Alert thresholds come from the variant (tests/test_variant_monitoring.py checks them).
+# UI only through SSM port forwarding to NodePort 30090 / 30093 (no public access).
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: dv-arman-sarsenbayev-3570-prometheus
+  namespace: kube-system
+spec:
+  repo: https://prometheus-community.github.io/helm-charts
+  chart: prometheus
+  version: 31.3.1
+  targetNamespace: dv-arman-sarsenbayev-3570-mon
+  createNamespace: true
+  valuesContent: |-
+    prometheus-pushgateway:
+      enabled: false
+    server:
+      retention: 3d
+      persistentVolume:
+        size: 4Gi
+      resources:
+        requests: {cpu: 100m, memory: 384Mi}
+        limits: {memory: 768Mi}
+      nodeSelector:
+        role: server
+      service:
+        type: NodePort
+        nodePort: 30090
+      global:
+        scrape_interval: 15s
+        evaluation_interval: 15s
+    alertmanager:
+      nodeSelector:
+        role: server
+      service:
+        type: NodePort
+        nodePort: 30093
+      persistence:
+        size: 512Mi
+    kube-state-metrics:
+      nodeSelector:
+        role: server
+    extraScrapeConfigs: |
+      - job_name: postgres
+        static_configs:
+          - targets: ["10.221.20.10:9187"]
+            labels:
+              instance: dv-arman-sarsenbayev-3570-postgres
+    serverFiles:
+      alerting_rules.yml:
+        groups:
+          - name: dv-arman-sarsenbayev-3570-app
+            rules:
+              # variant alert_error_rate_pct = 2
+              - alert: HighErrorRate
+                expr: |
+                  100 * sum(rate(http_requests_total{status=~"5.."}[5m]))
+                    / clamp_min(sum(rate(http_requests_total[5m])), 0.001) > 2
+                for: 2m
+                labels: {severity: critical}
+                annotations:
+                  summary: "5xx error rate above 2 % for 2 minutes"
+              # variant alert_p95_ms = 400
+              - alert: HighLatencyP95
+                expr: |
+                  1000 * histogram_quantile(0.95,
+                    sum by (le) (rate(http_request_duration_seconds_bucket{route!="/metrics"}[5m]))) > 400
+                for: 2m
+                labels: {severity: warning}
+                annotations:
+                  summary: "p95 latency above 400 ms for 2 minutes"
+              - alert: PodRestarting
+                expr: increase(kube_pod_container_status_restarts_total{namespace="dv-arman-sarsenbayev-3570"}[10m]) > 2
+                labels: {severity: warning}
+                annotations:
+                  summary: "an app pod restarted more than 2 times in 10 minutes"
+              - alert: PostgresDown
+                expr: pg_up == 0 or absent(pg_up)
+                for: 1m
+                labels: {severity: critical}
+                annotations:
+                  summary: "PostgreSQL on the DB VM does not answer postgres_exporter"
+              - alert: AppReplicasMissing
+                expr: kube_deployment_status_replicas_available{deployment="dv-arman-sarsenbayev-3570-app"} < 1
+                for: 1m
+                labels: {severity: critical}
+                annotations:
+                  summary: "no available app pods"

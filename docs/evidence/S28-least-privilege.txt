@@ -1,0 +1,43 @@
+$ [db via SSM] . /etc/default/platform
+pw() { aws ssm get-parameter --region $REGION --name /$PREFIX/db/$1_password --with-decryption --query Parameter.Value --output text; }
+echo '--- as app_ro (SELECT only):'
+PGPASSWORD="$(pw app_ro)" psql -X -e 'host=127.0.0.1 dbname=campus user=app_ro sslmode=require' <<'SQL' 2>&1
+SELECT current_user, count(*) FROM items;
+INSERT INTO items(title) VALUES ('should fail');
+DELETE FROM items;
+SQL
+echo '--- as app_rw (DML only, no DDL):'
+PGPASSWORD="$(pw app_rw)" psql -X -e 'host=127.0.0.1 dbname=campus user=app_rw sslmode=require' <<'SQL' 2>&1
+SELECT current_user, count(*) FROM items;
+DROP TABLE items;
+CREATE TABLE evil(id int);
+TRUNCATE items;
+SQL
+--- as app_ro (SELECT only):
+SELECT current_user, count(*) FROM items;
+ current_user | count 
+--------------+-------
+ app_ro       |     1
+(1 row)
+
+INSERT INTO items(title) VALUES ('should fail');
+ERROR:  permission denied for table items
+DELETE FROM items;
+ERROR:  permission denied for table items
+--- as app_rw (DML only, no DDL):
+SELECT current_user, count(*) FROM items;
+ current_user | count 
+--------------+-------
+ app_rw       |     1
+(1 row)
+
+DROP TABLE items;
+ERROR:  must be owner of table items
+CREATE TABLE evil(id int);
+ERROR:  permission denied for schema public
+LINE 1: CREATE TABLE evil(id int);
+                     ^
+TRUNCATE items;
+ERROR:  permission denied for table items
+
+

@@ -1,0 +1,55 @@
+# Grafana with provisioned datasources and the dashboard from the repo
+# (monitoring/dashboards/*.json, loaded by the sidecar from a labeled ConfigMap).
+# Admin password and the app_ro DB password come from the Secret
+# dv-arman-sarsenbayev-3570-grafana, built from SSM by sync-secrets.sh.
+# UI only through SSM port forwarding to NodePort 30300.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: dv-arman-sarsenbayev-3570-grafana
+  namespace: kube-system
+spec:
+  repo: https://grafana.github.io/helm-charts
+  chart: grafana
+  version: 10.5.15
+  targetNamespace: dv-arman-sarsenbayev-3570-mon
+  createNamespace: true
+  valuesContent: |-
+    nodeSelector:
+      role: server
+    service:
+      type: NodePort
+      nodePort: 30300
+    admin:
+      existingSecret: dv-arman-sarsenbayev-3570-grafana
+      userKey: admin-user
+      passwordKey: admin-password
+    envFromSecret: dv-arman-sarsenbayev-3570-grafana
+    resources:
+      requests: {cpu: 50m, memory: 128Mi}
+      limits: {memory: 256Mi}
+    sidecar:
+      dashboards:
+        enabled: true
+        label: grafana_dashboard
+        searchNamespace: dv-arman-sarsenbayev-3570-mon
+    datasources:
+      datasources.yaml:
+        apiVersion: 1
+        datasources:
+          - name: Prometheus
+            uid: prometheus
+            type: prometheus
+            url: http://dv-arman-sarsenbayev-3570-prometheus-server
+            isDefault: true
+          # reporting through the read-only role app_ro (SELECT only)
+          - name: PostgreSQL (app_ro)
+            uid: postgres-ro
+            type: grafana-postgresql-datasource
+            url: 10.221.20.10:5432
+            user: app_ro
+            jsonData:
+              database: campus
+              sslmode: require
+            secureJsonData:
+              password: $APP_RO_PASSWORD

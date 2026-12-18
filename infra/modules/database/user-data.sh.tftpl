@@ -70,7 +70,8 @@ done
 systemctl restart "postgresql@$PG_VERSION-main"
 for i in $(seq 1 30); do runuser -u postgres -- pg_isready -q && break; sleep 2; done
 
-GOT=$(runuser -u postgres -- psql -tAc "SHOW passwordcheck.min_password_length")
+# PostgreSQL 18 defines this GUC in bytes: SHOW prints "14B", pg_settings.setting is "14".
+GOT=$(runuser -u postgres -- psql -tAc "SELECT setting FROM pg_settings WHERE name = 'passwordcheck.min_password_length'")
 [ "$GOT" = "$PW_MIN_LEN" ] || { echo "FATAL: passwordcheck.min_password_length is '$GOT', expected $PW_MIN_LEN"; exit 1; }
 echo "passwordcheck.min_password_length = $GOT"
 

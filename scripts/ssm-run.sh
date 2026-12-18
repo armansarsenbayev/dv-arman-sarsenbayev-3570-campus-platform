@@ -25,6 +25,7 @@ ID=$(aws ec2 describe-instances --region "$REGION" \
 # AWS-RunShellScript runs the commands with /bin/sh (dash on Ubuntu). We wrap the
 # command in a temp file and run it with bash, so bash features (pipefail, [[ ]],
 # process substitution) work the same as on a laptop.
+# shellcheck disable=SC2016 # the $ belong to the remote script, they must not expand here
 PARAMS=$(python3 -c '
 import json, sys
 cmd = sys.argv[1]

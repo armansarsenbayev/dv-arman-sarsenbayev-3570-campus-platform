@@ -26,7 +26,9 @@ REQUIRE_SYMBOL = tfvar("password_require_symbol") == "true"
 
 
 def tracked_files() -> list[Path]:
-    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    # fixed command without user input, git is on PATH in CI and locally
+    cmd = ["git", "ls-files"]
+    out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout  # noqa: S603, S607
     files = [ROOT / f for f in out.splitlines()]
     return [f for f in files if f.is_file() and f.suffix not in SKIP_SUFFIXES and "tests" not in f.parts]
 

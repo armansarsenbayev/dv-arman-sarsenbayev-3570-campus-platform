@@ -46,4 +46,8 @@ check() { # $1 password, $2 expected ok (true/false)
 }
 for p in "${WEAK[@]}"; do check "$p" false; done
 for p in "${STRONG[@]}"; do check "$p" true; done
-[ "$FAIL" -eq 0 ] && echo "password policy gate: passed" || { echo "password policy gate: FAILED" >&2; exit 1; }
+if [ "$FAIL" -ne 0 ]; then
+  echo "password policy gate: FAILED" >&2
+  exit 1
+fi
+echo "password policy gate: passed"

@@ -49,23 +49,23 @@ pg() { if [ "$(id -u)" -eq 0 ]; then runuser -u postgres -- "$@"; else "$@"; fi;
 
 if [ -z "$KEY" ]; then
   # keys contain a sortable UTC time stamp, so the last one is the newest
+  # shellcheck disable=SC2016 # backticks are a JMESPath literal, not a shell expansion
   KEY="$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "backups/$DB-" \
-    --query 'sort_by(Contents, &Key)[-1].Key' --output text)" || die "cannot list s3://$BUCKET/backups/"
+    --query 'sort_by(Contents || `[]`, &Key)[-1].Key' --output text)" || die "cannot list s3://$BUCKET/backups/"
   [ -n "$KEY" ] && [ "$KEY" != "None" ] || die "no backups of $DB in s3://$BUCKET/backups/"
 fi
 
-WORK="$(mktemp -d)"
-chmod 755 "$WORK"
+WORK="$(mktemp -d)" # private to the caller (0700)
 trap 'rm -rf "$WORK"' EXIT
 FILE="$WORK/restore.dump"
 
 echo "restore: downloading s3://$BUCKET/$KEY"
 aws s3 cp --only-show-errors "s3://$BUCKET/$KEY" "$FILE" || die "download failed"
-chmod 644 "$FILE"
-pg pg_restore --list "$FILE" >/dev/null || die "file is not a valid pg_dump archive"
+# pg_restore reads the archive on stdin: the postgres user never opens the temp directory
+pg pg_restore --list < "$FILE" >/dev/null || die "file is not a valid pg_dump archive"
 
 echo "restore: restoring into database $DB"
-pg pg_restore --clean --if-exists --single-transaction --exit-on-error --dbname="$DB" "$FILE" \
+pg pg_restore --clean --if-exists --single-transaction --exit-on-error --dbname="$DB" < "$FILE" \
   || die "pg_restore failed, the database was not changed (single transaction)"
 
 echo "restore: done from $KEY"

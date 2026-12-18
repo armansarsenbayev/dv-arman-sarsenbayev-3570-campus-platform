@@ -1,3 +1,16 @@
 # Accepted Trivy findings. Every entry has a reason; the report repeats it.
 # Everything else HIGH or CRITICAL must be fixed before merge.
-# (empty for now)
+
+# AWS-0053 (HIGH) "Load balancer is exposed publicly": by design. The ALB is the only
+# public entry point of the platform (assignment 5.3); nodes and DB stay private.
+AWS-0053
+
+# AWS-0054 (CRITICAL) "Listener does not use HTTPS": Learner Lab has no domain for a
+# trusted certificate. HTTPS with a self-signed ACM certificate is planned only if time
+# remains (cut list). The app has no real user data; this is a student demo.
+AWS-0054
+
+# AWS-0104 (CRITICAL) "Unrestricted egress": nodes and the DB VM need HTTPS to the
+# internet through the NAT gateway (apt, PGDG, k3s, Helm charts, ECR, SSM, CloudWatch).
+# There is no inbound path: the instances have no public IP; S3 goes via the VPC endpoint.
+AWS-0104

@@ -1,4 +1,7 @@
-# Rollback in one workflow run: Actions > rollback > Run workflow > tag.
+# Rollback in one workflow run: Actions > rollback > Run workflow >
+#   "Use workflow from: Tags > v0.2.0" (any release tag) > input tag.
+# The Environment "production" accepts deployments only from tags v*, so a run
+# started from a branch is rejected: prod is changed only from a released commit.
 # Redeploys an image that is already in ECR (a semver tag like v0.2.0 or a git SHA).
 # Same as running on a laptop:  scripts/release.sh <tag>
 # Emergency without CI (on the k3s server through SSM):

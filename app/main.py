@@ -24,6 +24,7 @@ from .storage import make_storage
 
 log = logging.getLogger("campus")
 HOSTNAME = socket.gethostname()
+TAGLINE = "Find a tutor, book a session, learn faster."
 
 
 class ItemIn(BaseModel):
@@ -123,6 +124,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return (
             f"<!doctype html><title>{html.escape(settings.app_name)}</title>"
             f"<h1>{html.escape(settings.app_name)}</h1>"
+            f"<p><i>{TAGLINE}</i></p>"
             f"<p>Owner: <b>{html.escape(settings.app_owner)}</b></p>"
             f"<p>Version {html.escape(settings.app_version)} · served by {html.escape(HOSTNAME)}</p>"
             "<p>Book and list tutoring sessions: <code>GET/POST /api/items</code> "
@@ -133,6 +135,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def info():
         return {
             "app": settings.app_name,
+            "tagline": TAGLINE,
             "owner": settings.app_owner,
             "version": settings.app_version,
             "git_sha": settings.git_sha,

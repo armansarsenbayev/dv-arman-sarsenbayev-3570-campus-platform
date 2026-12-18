@@ -17,6 +17,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - PostgreSQL 18 VM in the private db subnet: roles `admin`, `app_rw`, `app_ro`, scram-sha-256, TLS only, `passwordcheck` with minimum length 14, symbol rule checked before every password change.
 - `postgres_exporter` on the DB VM and a daily backup timer at 05:11 UTC to `s3://.../backups/`.
 
+- k3s server and agent on EC2 in private subnets (Terraform + user data), Traefik on NodePort 30080 behind the ALB.
+- App manifests: Deployment with 2 replicas, probes, limits, PDB, HPA on CPU 50 %, Ingress; secrets synced from SSM.
+- `scripts/release.sh` (build, push, deploy through SSM), `scripts/ssm-run.sh`, `scripts/counter.sh`.
+
 ### Removed
 
 - `app/sql/postgres_roles.sql`: replaced by `sql/roles.postgresql.sql` (app_rw no longer gets CREATE).

@@ -1,0 +1,17 @@
+# Plain YAML, applied with `kubectl apply -k` by /usr/local/bin/deploy-app.sh on the k3s server.
+# deploy-app.sh replaces IMAGE_REPO, IMAGE_TAG and GIT_SHA_VALUE before apply: never "latest".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dv-arman-sarsenbayev-3570
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: dv-arman-sarsenbayev-3570
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - pdb.yaml

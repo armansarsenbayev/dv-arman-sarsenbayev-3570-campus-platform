@@ -1,0 +1,169 @@
+#!/bin/bash
+# k3s SERVER (control plane) for ${prefix} (private subnet app-a, ${server_ip}).
+# Rendered by Terraform. The join token comes from SSM; nothing secret is in this file.
+set -euo pipefail
+exec > >(tee -a /var/log/user-data.log) 2>&1
+echo "=== user data start $(date -Is), role=k3s-server"
+
+cat > /etc/default/platform <<CONF
+REGION=${region}
+PREFIX=${prefix}
+BUCKET=${bucket}
+ECR_REPO=${ecr_repo}
+ECR_REGISTRY=${ecr_registry}
+NS=${prefix}
+CONF
+chmod 644 /etc/default/platform
+. /etc/default/platform
+
+${common}
+
+install_base
+mkdir -p /etc/rancher/k3s /var/lib/rancher/k3s/server/manifests
+write_secret k3s/token /etc/rancher/k3s/token 32
+IP=$(imds local-ipv4)
+
+# ---------- Traefik ingress as NodePort ${node_port} (the ALB target) ----------
+cat > /var/lib/rancher/k3s/server/manifests/traefik-config.yaml <<'YAML'
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    deployment:
+      replicas: 2
+    service:
+      type: NodePort
+    ports:
+      web:
+        nodePort: ${node_port}
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: traefik
+YAML
+
+# ---------- k3s server ----------
+# --secrets-encryption: Kubernetes Secrets are encrypted at rest in the datastore
+# --disable servicelb: the AWS ALB is the load balancer
+curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL=${k3s_channel} K3S_TOKEN_FILE=/etc/rancher/k3s/token sh -s - server \
+  --node-ip "$IP" --advertise-address "$IP" --tls-san "$IP" \
+  --disable servicelb --secrets-encryption --write-kubeconfig-mode 600 \
+  --node-label "role=server"
+
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+for i in $(seq 1 60); do
+  kubectl get nodes 2>/dev/null | grep -q " Ready" && break
+  echo "waiting for the k3s API ($i)"; sleep 5
+done
+kubectl create namespace "$NS" --dry-run=client -o yaml | kubectl apply -f -
+
+# ---------- ECR pull secret: tokens live 12 h, rebuilt at boot and every 6 h ----------
+cat > /usr/local/bin/ecr-pull-secret.sh <<'SH'
+#!/bin/bash
+set -euo pipefail
+. /etc/default/platform
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+PW=$(aws ecr get-login-password --region "$REGION")
+[ -n "$PW" ] || { echo "FATAL: empty ECR token"; exit 1; }
+kubectl -n "$NS" create secret docker-registry ecr-pull \
+  --docker-server="$ECR_REGISTRY" --docker-username=AWS --docker-password="$PW" \
+  --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+echo "ecr-pull secret refreshed"
+SH
+
+# ---------- secrets sync: SSM Parameter Store -> Kubernetes Secret ----------
+cat > /usr/local/bin/sync-secrets.sh <<'SH'
+#!/bin/bash
+# Builds the Kubernetes Secrets from SSM with the instance role. Used by every
+# deploy and by the rotation drill. Values go through files (umask 077), never
+# through arguments or output.
+set -euo pipefail
+. /etc/default/platform
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
+get() {
+  local v
+  v=$(aws ssm get-parameter --region "$REGION" --name "/$PREFIX/$1" --with-decryption --query Parameter.Value --output text)
+  if [ "$${#v}" -lt 14 ] || [[ "$v" == PLACEHOLDER* ]]; then echo "FATAL: /$PREFIX/$1 not set" >&2; exit 1; fi
+  ( umask 077; printf '%s' "$v" > "$D/$2" )
+}
+get db/app_rw_password db_password
+get app/secret_key secret_key
+kubectl -n "$NS" create secret generic "$PREFIX-app-secrets" \
+  --from-file="$D/db_password" --from-file="$D/secret_key" \
+  --dry-run=client -o yaml | kubectl apply -f -
+if kubectl get namespace "$PREFIX-mon" >/dev/null 2>&1; then
+  get grafana/admin_password admin-password
+  printf 'admin' > "$D/admin-user"
+  get db/app_ro_password APP_RO_PASSWORD # env var for the Grafana PostgreSQL datasource
+  kubectl -n "$PREFIX-mon" create secret generic "$PREFIX-grafana" \
+    --from-file="$D/admin-user" --from-file="$D/admin-password" --from-file="$D/APP_RO_PASSWORD" \
+    --dry-run=client -o yaml | kubectl apply -f -
+fi
+echo "secrets synced from SSM at $(date -Is)"
+SH
+
+# ---------- deploy: used by CI through SSM Run Command, and by hand ----------
+cat > /usr/local/bin/deploy-app.sh <<'SH'
+#!/bin/bash
+# Usage: deploy-app.sh <image-tag> [git-sha]
+# 1. downloads the manifests from s3://BUCKET/deploy/k8s/ (uploaded by CI)
+# 2. refreshes the ECR pull secret and syncs the Secrets from SSM
+# 3. applies the manifests with the image tag and waits for the rollout:
+#    exits non-zero if the new pods never become Ready
+set -euo pipefail
+TAG="$1"; SHA="$${2:-$1}"
+. /etc/default/platform
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+W=/opt/deploy/k8s
+rm -rf "$W"; mkdir -p "$W"
+aws s3 cp --only-show-errors --recursive "s3://$BUCKET/deploy/k8s/" "$W/"
+/usr/local/bin/ecr-pull-secret.sh
+# platform parts first (monitoring, logging): their namespaces must exist before the secrets sync
+for part in monitoring logging; do
+  if [ -f "$W/$part/kustomization.yaml" ]; then kubectl apply -k "$W/$part"; fi
+done
+/usr/local/bin/sync-secrets.sh
+for f in "$W"/*.yaml; do
+  sed -i -e "s|IMAGE_REPO|$ECR_REPO|g" -e "s|IMAGE_TAG|$TAG|g" -e "s|GIT_SHA_VALUE|$SHA|g" "$f"
+done
+kubectl apply -k "$W"
+kubectl -n "$NS" rollout status "deployment/$PREFIX-app" --timeout=300s
+kubectl -n "$NS" get pods -o wide
+SH
+chmod 750 /usr/local/bin/ecr-pull-secret.sh /usr/local/bin/sync-secrets.sh /usr/local/bin/deploy-app.sh
+
+cat > /etc/systemd/system/ecr-pull-secret.service <<'UNIT'
+[Unit]
+Description=Refresh the ECR image pull secret
+After=k3s.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ecr-pull-secret.sh
+UNIT
+cat > /etc/systemd/system/ecr-pull-secret.timer <<'UNIT'
+[Unit]
+Description=Refresh the ECR pull secret at boot and every 6 hours
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=6h
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now ecr-pull-secret.timer
+/usr/local/bin/ecr-pull-secret.sh
+
+echo "=== user data done $(date -Is), role=k3s-server"

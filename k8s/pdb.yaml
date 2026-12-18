@@ -1,0 +1,10 @@
+# kubectl drain keeps at least one app pod running at every moment.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: dv-arman-sarsenbayev-3570-app
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tutoring-app

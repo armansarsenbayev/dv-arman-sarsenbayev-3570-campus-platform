@@ -1,0 +1,17 @@
+# Traefik (k3s built-in) serves this on NodePort 30080; the AWS ALB forwards port 80 there.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dv-arman-sarsenbayev-3570-app
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dv-arman-sarsenbayev-3570-app
+                port:
+                  name: http

@@ -7,6 +7,7 @@
 #   logging   CloudWatch log groups (30 days) + saved request_id query
 #   alb       public ALB -> Traefik NodePort
 #   database  PostgreSQL VM in the private db subnet (10.221.20.10)
+#   cluster   k3s server (10.221.10.10) + agent in the private app subnets, ALB targets
 
 module "network" {
   source   = "./modules/network"
@@ -62,6 +63,20 @@ module "database" {
   depends_on = [module.storage, module.secrets, module.logging, module.network]
 }
 
+module "cluster" {
+  source             = "./modules/cluster"
+  prefix             = var.prefix
+  region             = var.region
+  subnets            = { for k in ["app-a", "app-b"] : k => { id = module.network.subnets[k].id, cidr = module.network.subnets[k].cidr } }
+  security_group_id  = module.security.nodes_sg_id
+  bucket             = module.storage.bucket
+  ecr_repository_url = module.registry.repository_url
+  ecr_registry       = split("/", module.registry.repository_url)[0]
+  target_group_arn   = module.alb.target_group_arn
+  node_port          = var.node_port
+
+  depends_on = [module.storage, module.secrets, module.logging, module.network]
+}
 
 module "alb" {
   source            = "./modules/alb"

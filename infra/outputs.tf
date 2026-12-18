@@ -45,7 +45,13 @@ output "db_public_ip" {
   value       = module.database.public_ip
 }
 
+output "k3s_server_id" {
+  value = module.cluster.server_id
+}
 
+output "k3s_agent_id" {
+  value = module.cluster.agent_id
+}
 
 output "app_url" {
   value = "http://${module.alb.dns_name}"

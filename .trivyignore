@@ -10,6 +10,11 @@ AWS-0053
 # remains (cut list). The app has no real user data; this is a student demo.
 AWS-0054
 
+# KSV-0109 (HIGH) "ConfigMap stores secrets": false positive. The two policy keys
+# (minimum length and symbol rule) contain the word PASSWORD but their values are the
+# password POLICY, not a password. Real secrets are in the Secret built from SSM.
+KSV-0109
+
 # AWS-0104 (CRITICAL) "Unrestricted egress": nodes and the DB VM need HTTPS to the
 # internet through the NAT gateway (apt, PGDG, k3s, Helm charts, ECR, SSM, CloudWatch).
 # There is no inbound path: the instances have no public IP; S3 goes via the VPC endpoint.

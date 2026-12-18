@@ -1,0 +1,33 @@
+$ docker history local/tutoring:check (build steps of the final image: no secret in any layer)
+0B	CMD ["uvicorn" "app.main:app" "--host" "0.0.0.0" "--port" "8000" "--timeout-graceful-shutdown" "10"]
+0B	HEALTHCHECK {Test:[CMD-SHELL python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)" || exit 1] Interval:15s Ti
+0B	EXPOSE 8000/tcp
+0B	USER app
+16.4kB	RUN /bin/sh -c mkdir -p /app/data/uploads && chown -R app:app /app/data # buildkit
+131kB	COPY app ./app # buildkit
+206MB	COPY /venv /venv # buildkit
+8.19kB	WORKDIR /app
+69.6kB	RUN /bin/sh -c useradd --create-home --uid 10001 app # buildkit
+0B	ENV PATH=/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+30.3MB	RUN /bin/sh -c apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* # buildkit
+0B	CMD ["python3"]
+16.4kB	RUN /bin/sh -c set -eux;  for src in idle3 pip3 pydoc3 python3 python3-config; do   dst="$(echo "$src" | tr -d 3)";   [ -s "/usr/local/bin/$src" ];   [ !
+41.4MB	RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   g++   gcc   g
+0B	ENV PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c
+0B	ENV PYTHON_VERSION=3.12.16
+0B	ENV GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+4.93MB	RUN /bin/sh -c set -eux;  apt-get update;  apt-get install -y --no-install-recommends   ca-certificates   netbase   tzdata  ;  apt-get dist-clean # build
+0B	ENV LANG=C.UTF-8
+0B	ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+87.7MB	# debian.sh --arch 'amd64' out/ 'trixie' '@1795392000'
+
+$ docker run --rm local/tutoring:check env | grep -iE 'key|secret|password|token'
+GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+
+# GPG_KEY is the public fingerprint of the Python release key from the base image
+# python:3.12-slim, not a credential. gitleaks reports it as generic-api-key; accepted as
+# a false positive in .gitleaks.toml (exact value only, with the reason).
+# The app image has no SECRET_KEY, DB_PASSWORD or AWS key: they come at runtime from a
+# Kubernetes Secret (files, *_FILE) that sync-secrets.sh builds from SSM Parameter Store.
+
+$ gitleaks: see S09; CI logs: secrets are masked by GitHub and never echoed by our scripts

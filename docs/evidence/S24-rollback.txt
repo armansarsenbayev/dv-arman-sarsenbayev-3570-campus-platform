@@ -1,0 +1,36 @@
+# Rollback with one workflow run: rollback.yml started from tag v0.2.0, input tag=v0.2.0,
+# approved in the Environment production. A request counter ran the whole time.
+== counter started at 12:08:39 UTC; before: b4f8f6d09d24 b4f8f6d09d24
+== rollback run
+url: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50292152421
+ref: v0.2.0 event: workflow_dispatch
+conclusion: success
+started: 2026-12-18T12:08:46Z finished: 2026-12-18T12:13:20Z
+approved by armansarsenbayev for production: approved
+image 242842660823.dkr.ecr.us-east-1.amazonaws.com/dv-arman-sarsenbayev-3570-campus-app:v0.2.0 is already in ECR (immutable tags), no build
+deployment "dv-arman-sarsenbayev-3570-app" successfully rolled out
+deploy status: Success
+healthcheck: healthy
+== after: /info
+{"app":"Tutoring sessions","owner":"Sarsenbayev Arman (s23069008)","version":"v0.2.0","git_sha":"bf7a6a05fd83","hostname":"dv-arman-sarsenbayev-3570-app-7b975c47b7-m98c9","db_engine":"postgresql","storage_backend":"s3","analytics":false}
+== request counter
+12:09:33 sent=50 ok=50 failed=0 version=b4f8f6d09d24
+12:10:24 sent=100 ok=100 failed=0 version=b4f8f6d09d24
+12:10:59 sent=150 ok=150 failed=0 version=b4f8f6d09d24
+12:11:37 sent=200 ok=200 failed=0 version=b4f8f6d09d24
+12:12:14 sent=250 ok=250 failed=0 version=b4f8f6d09d24
+12:12:58 sent=300 ok=300 failed=0 version=b4f8f6d09d24
+12:13:47 sent=350 ok=350 failed=0 version=v0.2.0
+
+=== 2026-12-18T12:14:14Z total=375 ok=375 failed=0 duration=335s
+    version b4f8f6d09d24: 300 answers
+    version v0.2.0: 50 answers
+== rollout history and ReplicaSets
+4         <none>
+6         <none>
+7         <none>
+
+dv-arman-sarsenbayev-3570-app-7b975c47b7 2 2 2 
+
+Other ways to roll back: scripts/release.sh v0.2.0 (laptop), or on the server through SSM:
+  kubectl -n dv-arman-sarsenbayev-3570 rollout undo deployment/dv-arman-sarsenbayev-3570-app

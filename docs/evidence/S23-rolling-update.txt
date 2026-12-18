@@ -1,0 +1,40 @@
+# Rolling update through CD (merge of PR #30 to main) while a request counter runs.
+# Deployment strategy: maxUnavailable 0, maxSurge 1, readiness /readyz, preStop sleep 5.
+== 12:04:03 UTC merge PR #30
+Pull Request successfully merged
+b4f8f6d fix(scripts): run SSM commands with bash; no password in the PG log (#30)
+== 12:04:47 UTC deploy run: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50291437813 b4f8f6d09d24
+== 12:05:44 UTC deploy run finished: success
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "dv-arman-sarsenbayev-3570-app" rollout to finish: 1 old replicas are pending termination...
+deployment "dv-arman-sarsenbayev-3570-app" successfully rolled out
+deploy status: Success
+== request counter during the whole rollout (version = /info every 50 requests)
+12:04:37 sent=50 ok=50 failed=0 version=v0.2.0
+12:05:32 sent=100 ok=100 failed=0 version=b4f8f6d09d24
+12:06:15 sent=150 ok=150 failed=0 version=b4f8f6d09d24
+
+=== 2026-12-18T12:06:21Z total=157 ok=157 failed=0 duration=153s
+    version b4f8f6d09d24: 100 answers
+    version v0.2.0: 50 answers
+== 12:06:21 UTC rollout history
+deployment.apps/dv-arman-sarsenbayev-3570-app 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+4         <none>
+5         <none>
+6         <none>
+
+dv-arman-sarsenbayev-3570-app-6f65df779c 0 0 0 
+dv-arman-sarsenbayev-3570-app-7b975c47b7 0 0 0 
+dv-arman-sarsenbayev-3570-app-7bc49bc96 0 0 0 
+dv-arman-sarsenbayev-3570-app-7fd46f7fc4 0 0 0 
+dv-arman-sarsenbayev-3570-app-84d88b4f57 0 0 0 
+dv-arman-sarsenbayev-3570-app-f4c677cbf 2 2 2 
+

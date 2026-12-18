@@ -1,0 +1,32 @@
+$ aws ec2 describe-vpcs (prefix dv-arman-sarsenbayev-3570)
+-----------------------------------------------------------------------------
+|                               DescribeVpcs                                |
++------------------------+----------------+---------------------------------+
+|  vpc-02a94e5f707bc5bb3 |  10.221.0.0/16 |  dv-arman-sarsenbayev-3570-vpc  |
++------------------------+----------------+---------------------------------+
+$ aws ec2 describe-subnets
+---------------------------------------------------------------------------------
+|                                DescribeSubnets                                |
++-------------------------------------+-----------------+-------------+---------+
+|  dv-arman-sarsenbayev-3570-public-a |  10.221.0.0/24  |  us-east-1a |  False  |
+|  dv-arman-sarsenbayev-3570-public-b |  10.221.1.0/24  |  us-east-1b |  False  |
+|  dv-arman-sarsenbayev-3570-app-a    |  10.221.10.0/24 |  us-east-1a |  False  |
+|  dv-arman-sarsenbayev-3570-app-b    |  10.221.11.0/24 |  us-east-1b |  False  |
+|  dv-arman-sarsenbayev-3570-db-a     |  10.221.20.0/24 |  us-east-1a |  False  |
++-------------------------------------+-----------------+-------------+---------+
+$ aws ec2 describe-route-tables (0.0.0.0/0 target per table)
+------------------------------------------------------------------------
+|                          DescribeRouteTables                         |
++---------------------------------------+-------------------------+----+
+|  dv-arman-sarsenbayev-3570-rt-private |  nat-0892b4f9f9c5e9e55  |  3 |
+|  dv-arman-sarsenbayev-3570-rt-public  |  igw-0d7a1e39d3548f7b8  |  2 |
+|  None                                 |                         |  1 |
++---------------------------------------+-------------------------+----+
+$ aws ec2 describe-instances (no public IP on any VM)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                     DescribeInstances                                                                     |
++---------------------------------------+------------+----------------+-------+-----------+-----------------------------------------------------------------+
+|  dv-arman-sarsenbayev-3570-k3s-agent  |  t3.small  |  10.221.11.166 |  none |  required |  arn:aws:iam::242842660823:instance-profile/LabInstanceProfile  |
+|  dv-arman-sarsenbayev-3570-k3s-server |  t3.medium |  10.221.10.10  |  none |  required |  arn:aws:iam::242842660823:instance-profile/LabInstanceProfile  |
+|  dv-arman-sarsenbayev-3570-postgres   |  t3.small  |  10.221.20.10  |  none |  required |  arn:aws:iam::242842660823:instance-profile/LabInstanceProfile  |
++---------------------------------------+------------+----------------+-------+-----------+-----------------------------------------------------------------+

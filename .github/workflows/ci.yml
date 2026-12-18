@@ -1,5 +1,13 @@
-# Starting point only: lint + tests. Extending it (build, security scans,
-# push to a registry, deploy, rollback) is part of your project.
+# CI gates for every pull request and every push to main.
+# Each job is a required status check on main: if one fails, the PR cannot be merged.
+#   test             ruff lint + format, pytest (app, variant, policy drift)
+#   shellcheck       every *.sh in the repo
+#   gitleaks         secret scan of the WHOLE git history
+#   pip-audit        known vulnerabilities in Python dependencies
+#   iac-scan         terraform fmt + Trivy config scan (Terraform and Kubernetes manifests)
+#   image-scan       docker build + Trivy image scan, fails on HIGH and CRITICAL
+#   password-policy  starts the app, weak passwords from the variant must be rejected
+# PR code never runs with cloud credentials: this workflow has no AWS secrets.
 name: ci
 
 on:
@@ -10,23 +18,119 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    name: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - run: ruff check . && ruff format --check .
-      - run: pytest -q
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Tests (app, tutoring theme, password policy, variant drift)
+        run: pytest -q
 
   shellcheck:
+    name: shellcheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: shellcheck every shell script (ShellCheck is preinstalled on ubuntu-latest)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: shellcheck every shell script (preinstalled on ubuntu-latest)
         run: git ls-files '*.sh' | xargs --no-run-if-empty shellcheck
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # every commit, not only the last one
+      - name: Install gitleaks 8.18.4
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks version
+      - name: Scan the whole git history
+        run: ./gitleaks detect --source . --config .gitleaks.toml --redact --verbose --exit-code 1
+
+  pip-audit:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - name: Audit runtime dependencies (the ones in the image)
+        run: pip-audit --strict --desc -r requirements.txt
+
+  iac-scan:
+    name: iac-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.10.5
+      - name: terraform fmt
+        run: terraform fmt -check -recursive infra
+      - name: Trivy config scan (Terraform + Kubernetes manifests), fail on HIGH and CRITICAL
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          trivyignores: .trivyignore
+
+  image-scan:
+    name: image-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build (one plain image, no provenance index)
+        run: docker build --provenance=false -t campus-app:ci .
+      - name: Image size and user
+        run: |
+          docker image ls campus-app:ci --format 'size: {{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "runs as: $(docker run --rm --entrypoint id campus-app:ci)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Trivy image scan, fail on HIGH and CRITICAL
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: campus-app:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          trivyignores: .trivyignore
+
+  password-policy:
+    name: password-policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Start the app (SQLite, throw-away key generated in the job)
+        run: |
+          SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" \
+          DB_URL=sqlite:////tmp/ci.db BUCKET=/tmp/uploads \
+            nohup uvicorn app.main:app --port 8000 > /tmp/app.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf localhost:8000/healthz >/dev/null && break; sleep 1; done
+      - name: Weak passwords must be rejected, strong accepted (values from infra/terraform.tfvars)
+        run: bash ci/password-policy.sh http://localhost:8000
+      - name: App log
+        if: always()
+        run: cat /tmp/app.log

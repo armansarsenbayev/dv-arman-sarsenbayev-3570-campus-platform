@@ -17,6 +17,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `ops/backup.sh`, `ops/restore.sh`, `ops/healthcheck.sh` with usage, `set -euo pipefail` and exit codes.
 - shellcheck job in CI.
 
+- CI gates on every PR: gitleaks (whole history), pip-audit, Trivy config scan, Trivy image scan (HIGH and CRITICAL), password policy job. Actions pinned by commit SHA.
+
 ### Changed
 
 - `.gitignore` also covers kubeconfig files, Terraform plans and AWS credential files.

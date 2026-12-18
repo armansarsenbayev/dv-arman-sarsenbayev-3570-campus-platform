@@ -56,7 +56,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S17 | k3s 2 nodes | txt | `kubectl get nodes -o wide`: server + agent Ready | `S17-k3s-nodes.txt` | done |
 | S18 | Workloads overview | txt | `kubectl get deploy,svc,ingress,hpa,pvc -A` | `S18-workloads.txt` | done |
 | S19 | Probes and limits | txt | `kubectl describe deploy` part with probes, requests/limits, 2 replicas | `S19-probes-limits.txt` | done |
-| S20 | App by URL | png | Browser: home page with APP_NAME, owner, version, hostname | `S20-app-through-alb.txt` | txt done, png of the home page still needed |
+| S20 | App by URL | png | Browser: home page with APP_NAME, owner, version, hostname | `S20-app-through-alb.txt` + png by Arman in `docs/evidence/img/` (path to confirm) | done |
 | S21 | HPA 50 % scaling | txt | HPA before, during load (replicas up), after (down) + k6 summary | `S21-hpa-scaling.txt` | done |
 | S22 | Node failure drill | txt | cordon + drain agent, pods move to server, request counter has no errors | `S22-node-drain.txt` | done |
 | S23 | Zero error rolling update | txt | rollout + counter: 0 failed requests | `S23-rolling-update.txt`; https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50291437813 | done |
@@ -79,7 +79,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S33 | Secrets in SSM | png | Parameter Store list with SecureString type, values hidden | `S33-set-secrets.txt` | txt done, png of Parameter Store still needed |
+| S33 | Secrets in SSM | png | Parameter Store list with SecureString type, values hidden | `S33-set-secrets.txt` + png by Arman in `docs/evidence/img/` (path to confirm) | done |
 | S34 | Delivery to pods | txt | ExternalSecret status SecretSynced, pod mounts `*_FILE` | | todo |
 | S35 | Rotation | txt | app_rw password changed in DB + SSM, sha256 before/after differs, app /readyz still ok | `S35-rotation.txt` | done |
 | S36 | Nothing in git or image | txt | gitleaks + `docker history` without secrets | `S36-nothing-in-git-or-image.txt` + S09; accepted exception: GPG_KEY (public Python release key fingerprint from the base image) allowlisted in `.gitleaks.toml` with the reason | done |
@@ -89,7 +89,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | S37 | All gates green on a PR | url | PR checks: gitleaks, trivy image, pip-audit, trivy config, password policy, lint, tests | | todo |
-| S38 | Gates are required | png | Branch protection: required status checks list | | todo |
+| S38 | Gates are required | png | Branch protection: required status checks list | png by Arman in `docs/evidence/img/` (path to confirm) | done |
 | S39 | Blocked PR and fix | url | PR with a red gate and "Merging is blocked", then the fix commit green | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/pull/18 (blocked twice: ruff S603/S607, then policy drift in .env.example; fixed and merged) | done |
 | S40 | Accepted exceptions | url | `.trivyignore` with reasons | [.trivyignore](https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/blob/main/.trivyignore): AWS-0053, AWS-0054, AWS-0104, KSV-0109 with reasons | done |
 
@@ -97,17 +97,17 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S41 | Targets up | png | Prometheus targets: app pods, node-exporter, postgres_exporter all UP | `S41-prometheus-targets.txt` | txt done, png of Prometheus targets still needed |
-| S42 | Grafana dashboard | png | RED, pods/restarts, node CPU/memory, DB health; JSON in repo | | todo |
+| S41 | Targets up | png | Prometheus targets: app pods, node-exporter, postgres_exporter all UP | `S41-prometheus-targets.txt` + png by Arman in `docs/evidence/img/` (path to confirm) | done |
+| S42 | Grafana dashboard | png | RED, pods/restarts, node CPU/memory, DB health; JSON in repo | png by Arman in `docs/evidence/img/` (path to confirm); dashboard JSON `k8s/monitoring/dashboards/tutoring-platform.json` | done |
 | S43 | Alert rules | txt | rules with 2 % 5xx, 400 ms p95, pod restarts, Postgres down | `S43-alert-rules.txt` | done |
-| S44 | Alert fired on purpose | png | Alertmanager or Prometheus Alerts page with a FIRING alert | `S44-alert-fired.txt`; png S44a (Prometheus FIRING), S44b (Grafana) by Arman | txt done, png needed |
+| S44 | Alert fired on purpose | png | Alertmanager or Prometheus Alerts page with a FIRING alert | `S44-alert-fired.txt` + S44a (Prometheus FIRING), S44b (Alertmanager), png by Arman in `docs/evidence/img/` (path to confirm) | done |
 
 ## 10. Logging (1 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | S45 | Fluent Bit to CloudWatch | txt | DaemonSet pods on both nodes, log group with 30 day retention | `S45-fluent-bit-cloudwatch.txt` | done |
-| S46 | request_id query | png | Logs Insights query filtering one request_id + result rows | `S46-request-id-query.txt` | txt done, png of Logs Insights still needed |
+| S46 | request_id query | png | Logs Insights query filtering one request_id + result rows | `S46-request-id-query.txt` + png by Arman in `docs/evidence/img/` (path to confirm) | done |
 
 ## 11. CI/CD (2 pt)
 
@@ -117,7 +117,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S48 | Deploy on main | url | run on main: build, push SHA tag, deploy, rollout ok | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50283480253 (merge of #27: build, ECR tag c13d1d5e855f, SSM deploy, smoke test) | done |
 | S49 | Release with approval | url + png | tag run waiting for approval in Environment "prod", then deployed | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50284484250 (tag v0.2.0, approved by armansarsenbayev in production, deployed, /info = v0.2.0); png S49a waiting, S49b approved, S49c Environment settings | done (png by Arman) |
 | S50 | Rollback workflow | url | rollback run + `/info` version after | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50292152421 (rollback.yml from tag v0.2.0, approved in production) | done |
-| S51 | No long-lived keys | png | repo Secrets page without AWS keys, runner on the VM uses LabRole | | todo |
+| S51 | No long-lived keys | png | repo Secrets page without AWS keys, runner on the VM uses LabRole | png by Arman in `docs/evidence/img/` (path to confirm) | done |
 
 ## 12. Infrastructure as code (1.5 pt)
 
@@ -137,4 +137,4 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S58 | Cost estimate | png | AWS Pricing Calculator summary + link, NAT priced by hand | | todo |
 | S59 | Teardown proof | txt | destroy output + `ops/teardown-check.sh` shows nothing left | | todo |
 | S60 | Demo video 3 to 5 min | url | video link in README | | todo |
-| S61 | Budget | png | Learner Lab budget / AWS Budget | | todo |
+| S61 | Budget | png | Learner Lab budget / AWS Budget | png by Arman in `docs/evidence/img/` (path to confirm) | done |

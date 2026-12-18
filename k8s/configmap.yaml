@@ -1,0 +1,20 @@
+# Non-secret configuration. Secrets (DB password, SECRET_KEY) come from the
+# Secret dv-arman-sarsenbayev-3570-app-secrets, built from SSM by sync-secrets.sh.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dv-arman-sarsenbayev-3570-app-config
+data:
+  APP_NAME: "Tutoring sessions"
+  APP_OWNER: "Sarsenbayev Arman (s23069008)"
+  # app_rw on the PostgreSQL VM in the private subnet db-a, TLS required.
+  # ${DB_PASSWORD} is filled in by the app from DB_PASSWORD_FILE and URL-encoded.
+  DB_URL: "postgresql+psycopg://app_rw:${DB_PASSWORD}@10.221.20.10:5432/campus?sslmode=require"
+  STORAGE_BACKEND: "s3"
+  BUCKET: "dv-arman-sarsenbayev-3570-files"
+  AWS_DEFAULT_REGION: "us-east-1"
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  # Variant password policy (checked by tests/test_variant_policy.py)
+  PASSWORD_MIN_LENGTH: "14"
+  PASSWORD_REQUIRE_SYMBOL: "yes"

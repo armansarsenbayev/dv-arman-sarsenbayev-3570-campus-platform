@@ -143,6 +143,18 @@ resource "aws_s3_object" "ops" {
   depends_on = [aws_s3_bucket_policy.files]
 }
 
+# Schema and roles for the DB VM bootstrap (run as admin, app roles get DML/SELECT only).
+resource "aws_s3_object" "sql" {
+  for_each = toset(["roles.postgresql.sql", "schema.postgresql.sql"])
+
+  bucket = local.bucket
+  key    = "sql/${each.key}"
+  source = "${path.module}/../../../sql/${each.key}"
+  etag   = filemd5("${path.module}/../../../sql/${each.key}")
+
+  depends_on = [aws_s3_bucket_policy.files]
+}
+
 output "bucket" {
   value = local.bucket
 }

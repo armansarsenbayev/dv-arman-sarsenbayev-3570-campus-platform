@@ -36,6 +36,17 @@ output "log_groups" {
   value = [module.logging.pods_log_group, module.logging.nodes_log_group]
 }
 
+output "db_private_ip" {
+  value = module.database.private_ip
+}
+
+output "db_public_ip" {
+  description = "Must be empty: the DB VM has no public address"
+  value       = module.database.public_ip
+}
+
+
+
 output "app_url" {
   value = "http://${module.alb.dns_name}"
 }

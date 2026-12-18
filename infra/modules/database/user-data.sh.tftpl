@@ -1,0 +1,153 @@
+#!/bin/bash
+# PostgreSQL VM for ${prefix} (private subnet db-a). Rendered by Terraform, runs once at first boot.
+# Nothing secret is in this file: passwords come from SSM Parameter Store at boot.
+# Fails loudly (set -e + exit 1) instead of continuing with an empty value.
+set -euo pipefail
+exec > >(tee -a /var/log/user-data.log) 2>&1
+echo "=== user data start $(date -Is), role=postgresql"
+
+cat > /etc/default/platform <<CONF
+REGION=${region}
+PREFIX=${prefix}
+BUCKET=${bucket}
+PG_VERSION=${pg_version}
+PW_MIN_LEN=${password_min_length}
+PW_REQUIRE_SYMBOL=${password_require_symbol}
+APP_CIDRS="${app_cidrs}"
+CONF
+chmod 644 /etc/default/platform
+. /etc/default/platform
+export DEBIAN_FRONTEND=noninteractive
+APT="apt-get -o DPkg::Lock::Timeout=600 -y"
+
+# ---------- OS ----------
+$APT update
+$APT install curl unzip jq gnupg ca-certificates unattended-upgrades
+systemctl disable --now ssh.socket ssh.service || true # access only through SSM Session Manager
+
+# ---------- AWS CLI v2 from the official zip (not snap: lesson from CSS4005) ----------
+for i in $(seq 1 10); do
+  curl -fsSL --max-time 120 https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip && break
+  echo "aws cli download failed ($i), retrying"; sleep 15
+done
+unzip -qo /tmp/awscliv2.zip -d /tmp && /tmp/aws/install --update
+command -v aws >/dev/null || { echo "FATAL: aws cli not installed"; exit 1; }
+aws --version
+
+# ---------- PostgreSQL from the PGDG repository ----------
+install -d /usr/share/postgresql-common/pgdg
+for i in $(seq 1 10); do
+  curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc && break
+  sleep 10
+done
+. /etc/os-release
+echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $VERSION_CODENAME-pgdg main" \
+  > /etc/apt/sources.list.d/pgdg.list
+$APT update
+$APT install "postgresql-$PG_VERSION" prometheus-postgres-exporter
+
+CONF_DIR="/etc/postgresql/$PG_VERSION/main"
+IP=$(hostname -I | awk '{print $1}')
+cat > "$CONF_DIR/conf.d/10-platform.conf" <<CONF
+listen_addresses = 'localhost,$IP'
+password_encryption = 'scram-sha-256'
+ssl = on
+# Variant password policy in the database: minimum length from passwordcheck.
+# passwordcheck also requires letters and non-letters; the symbol rule is
+# checked by sync-db-passwords.sh before every ALTER ROLE.
+shared_preload_libraries = 'passwordcheck'
+passwordcheck.min_password_length = $PW_MIN_LEN
+# A rejected ALTER ROLE ... PASSWORD must never be written to the log with its value.
+log_min_error_statement = panic
+log_connections = on
+log_disconnections = on
+CONF
+
+# Only the app subnets, only TLS, only scram-sha-256, only the campus database.
+for cidr in $APP_CIDRS; do
+  echo "hostssl campus admin,app_rw,app_ro $cidr scram-sha-256" >> "$CONF_DIR/pg_hba.conf"
+done
+systemctl restart "postgresql@$PG_VERSION-main"
+for i in $(seq 1 30); do runuser -u postgres -- pg_isready -q && break; sleep 2; done
+
+GOT=$(runuser -u postgres -- psql -tAc "SHOW passwordcheck.min_password_length")
+[ "$GOT" = "$PW_MIN_LEN" ] || { echo "FATAL: passwordcheck.min_password_length is '$GOT', expected $PW_MIN_LEN"; exit 1; }
+echo "passwordcheck.min_password_length = $GOT"
+
+# ---------- ops scripts, SQL and helpers from S3 ----------
+mkdir -p /opt/ops /opt/sql
+aws s3 cp --only-show-errors --recursive "s3://$BUCKET/ops/" /opt/ops/
+aws s3 cp --only-show-errors --recursive "s3://$BUCKET/sql/" /opt/sql/
+chmod 755 /opt/ops/*.sh
+chmod 644 /opt/sql/*.sql
+
+# ---------- roles, database, schema (idempotent) ----------
+runuser -u postgres -- psql -q -f /opt/sql/roles.postgresql.sql
+
+# ---------- passwords from SSM (wait until ops/set-secrets.sh has set them) ----------
+cat > /usr/local/bin/sync-db-passwords.sh <<'SH'
+#!/bin/bash
+# Set the passwords of admin, app_rw and app_ro from SSM Parameter Store.
+# Used at boot and for rotation. Values are never printed or put in arguments:
+# they go to psql on stdin. Our check adds the symbol rule that passwordcheck lacks.
+set -euo pipefail
+. /etc/default/platform
+get() { aws ssm get-parameter --region "$REGION" --name "/$PREFIX/db/$1_password" --with-decryption --query Parameter.Value --output text; }
+for role in $${1:-admin app_rw app_ro}; do
+  pw=""
+  for i in $(seq 1 90); do
+    pw=$(get "$role" 2>/dev/null || true)
+    if [ "$${#pw}" -ge "$PW_MIN_LEN" ] && [[ "$pw" != PLACEHOLDER* ]]; then break; fi
+    echo "waiting for /$PREFIX/db/$${role}_password to be set by ops/set-secrets.sh ($i)"; pw=""; sleep 20
+  done
+  [ -n "$pw" ] || { echo "FATAL: no password for $role in SSM"; exit 1; }
+  if [ "$PW_REQUIRE_SYMBOL" = true ] && ! [[ "$pw" =~ [^A-Za-z0-9] ]]; then
+    echo "FATAL: password for $role has no symbol (variant policy)"; exit 1
+  fi
+  case "$pw" in *"'"*|*\\*) echo "FATAL: password for $role contains a quote or backslash"; exit 1 ;; esac
+  printf "\\set pw '%s'\nALTER ROLE %s PASSWORD :'pw';\n" "$pw" "$role" | runuser -u postgres -- psql -q -v ON_ERROR_STOP=1
+  echo "password of $role set (sha256 $(printf '%s' "$pw" | sha256sum | cut -c1-12))"
+  unset pw
+done
+SH
+chmod 700 /usr/local/bin/sync-db-passwords.sh
+/usr/local/bin/sync-db-passwords.sh
+
+# ---------- postgres_exporter (Prometheus scrapes :9187 from the cluster) ----------
+runuser -u postgres -- psql -q -v ON_ERROR_STOP=1 <<'SQL'
+SELECT 'CREATE ROLE prometheus LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'prometheus') \gexec
+GRANT pg_monitor TO prometheus;
+SQL
+# peer authentication over the unix socket: no password at all
+echo "DATA_SOURCE_NAME='user=prometheus host=/var/run/postgresql dbname=postgres sslmode=disable'" \
+  > /etc/default/prometheus-postgres-exporter
+systemctl restart prometheus-postgres-exporter
+systemctl enable prometheus-postgres-exporter
+
+# ---------- daily backup to S3: variant backup_cron_utc "${backup_cron}" ----------
+cat > /etc/systemd/system/pg-backup.service <<UNIT
+[Unit]
+Description=PostgreSQL backup to s3://$BUCKET/backups/ (ops/backup.sh)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+Environment=BACKUP_BUCKET=$BUCKET DB_NAME=campus AWS_DEFAULT_REGION=$REGION
+ExecStart=/opt/ops/backup.sh
+UNIT
+cat > /etc/systemd/system/pg-backup.timer <<UNIT
+[Unit]
+Description=Daily PostgreSQL backup at ${backup_hour}:${backup_minute} UTC (cron "${backup_cron}")
+
+[Timer]
+OnCalendar=*-*-* ${backup_hour}:${backup_minute}:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now pg-backup.timer
+systemctl list-timers pg-backup.timer --no-pager
+
+echo "=== user data done $(date -Is), role=postgresql"

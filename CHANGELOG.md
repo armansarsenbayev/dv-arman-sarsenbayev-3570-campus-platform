@@ -14,6 +14,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - S3 bucket with a 30 day lifecycle on `backups/`, ECR repository with immutable tags.
 - SSM SecureString placeholders and `ops/set-secrets.sh` that sets strong values without printing them.
 - CloudWatch log groups with 30 day retention and a saved request_id query.
+- PostgreSQL 18 VM in the private db subnet: roles `admin`, `app_rw`, `app_ro`, scram-sha-256, TLS only, `passwordcheck` with minimum length 14, symbol rule checked before every password change.
+- `postgres_exporter` on the DB VM and a daily backup timer at 05:11 UTC to `s3://.../backups/`.
+
+### Removed
+
+- `app/sql/postgres_roles.sql`: replaced by `sql/roles.postgresql.sql` (app_rw no longer gets CREATE).
 
 ## [0.1.0] - 2026-12-18
 

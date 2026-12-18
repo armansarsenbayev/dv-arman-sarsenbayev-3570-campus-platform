@@ -11,7 +11,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S00 | Variant table | txt | `infra/terraform.tfvars` + README variant table, policy drift test passing | | todo |
+| S00 | Variant table | txt | `infra/terraform.tfvars` + README variant table, policy drift test passing | `S00-variant.txt` + README variant table | done |
 
 ## 1. Linux operations (1 pt)
 
@@ -20,15 +20,15 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | S01 | Scripts with error handling | txt | `ops/*.sh -h` usage, a wrong call exits non zero with a clear error, shellcheck clean | `S01-ops-scripts.txt` | done |
 | S02 | Scheduled backups | txt | systemd timer on the DB VM (`OnCalendar=*-*-* 05:11:00 UTC`) and its last successful runs | `S02-backup-timer.txt` | done |
 | S03 | Automated VM bootstrap | txt | user data log on server, agent and DB VM ends with "bootstrap done" | `S03-bootstrap-logs.txt` | done |
-| S04 | Troubleshooting docs | url | README "Troubleshooting" section | | todo |
+| S04 | Troubleshooting docs | url | README "Troubleshooting" section | README section Troubleshooting | done (in docs PR) |
 
 ## 2. Git workflow (1.5 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | S05 | Protected main | png | Branch protection: PR required, status check required, force push blocked | png by Arman (branch protection) | done |
-| S06 | 8+ merged PRs over several days | url | Closed PR list, dates on different days | | todo |
-| S07 | Conventional commits | txt | `git log --oneline` of main | | todo |
+| S06 | 8+ merged PRs over several days | url | Closed PR list, dates on different days | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/pulls?q=is%3Apr+is%3Amerged : 17 merged on 2026-12-18, docs PR on 2026-12-19 | todo (second day tomorrow) |
+| S07 | Conventional commits | txt | `git log --oneline` of main | `S07-conventional-commits.txt` | done |
 | S08 | 3 semver Releases + CHANGELOG | url | Releases page (v0.1.0, v0.2.0, v1.0.0), CHANGELOG.md | | todo |
 | S09 | gitleaks on full history | txt | `gitleaks detect` over all commits: "no leaks found" | `S09-gitleaks-history.txt` | done |
 
@@ -80,7 +80,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | S33 | Secrets in SSM | png | Parameter Store list with SecureString type, values hidden | `S33-set-secrets.txt` + png by Arman in `docs/evidence/img/` (path to confirm) | done |
-| S34 | Delivery to pods | txt | ExternalSecret status SecretSynced, pod mounts `*_FILE` | | todo |
+| S34 | Delivery to pods | txt | ExternalSecret status SecretSynced, pod mounts `*_FILE` | `S34-secret-delivery.txt` (sync script, not ESO: SSM -> Kubernetes Secret -> files 0440 -> *_FILE; sha256 SSM = Secret) | done |
 | S35 | Rotation | txt | app_rw password changed in DB + SSM, sha256 before/after differs, app /readyz still ok | `S35-rotation.txt` | done |
 | S36 | Nothing in git or image | txt | gitleaks + `docker history` without secrets | `S36-nothing-in-git-or-image.txt` + S09; accepted exception: GPG_KEY (public Python release key fingerprint from the base image) allowlisted in `.gitleaks.toml` with the reason | done |
 
@@ -88,7 +88,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S37 | All gates green on a PR | url | PR checks: gitleaks, trivy image, pip-audit, trivy config, password policy, lint, tests | | todo |
+| S37 | All gates green on a PR | url | PR checks: gitleaks, trivy image, pip-audit, trivy config, password policy, lint, tests | PR #34 all 7 gates green: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/pull/34/checks ; run https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50307362985 | done |
 | S38 | Gates are required | png | Branch protection: required status checks list | png by Arman in `docs/evidence/img/` (path to confirm) | done |
 | S39 | Blocked PR and fix | url | PR with a red gate and "Merging is blocked", then the fix commit green | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/pull/18 (blocked twice: ruff S603/S607, then policy drift in .env.example; fixed and merged) | done |
 | S40 | Accepted exceptions | url | `.trivyignore` with reasons | [.trivyignore](https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/blob/main/.trivyignore): AWS-0053, AWS-0054, AWS-0104, KSV-0109 with reasons | done |
@@ -113,7 +113,7 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S47 | PR CI run | url | workflow run on a PR | | todo |
+| S47 | PR CI run | url | workflow run on a PR | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50307362985 (ci.yml on PR #34) | done |
 | S48 | Deploy on main | url | run on main: build, push SHA tag, deploy, rollout ok | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50283480253 (merge of #27: build, ECR tag c13d1d5e855f, SSM deploy, smoke test) | done |
 | S49 | Release with approval | url + png | tag run waiting for approval in Environment "prod", then deployed | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50284484250 (tag v0.2.0, approved by armansarsenbayev in production, deployed, /info = v0.2.0); png S49a waiting, S49b approved, S49c Environment settings | done (png by Arman) |
 | S50 | Rollback workflow | url | rollback run + `/info` version after | https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/actions/runs/50292152421 (rollback.yml from tag v0.2.0, approved in production) | done |
@@ -125,16 +125,16 @@ Type: `txt` = command output saved with `tee`, `png` = screenshot from a browser
 | --- | --- | --- | --- | --- | --- |
 | S52 | Remote state | txt | `terraform init` with S3 backend, `use_lockfile = true` | `S52-terraform-init-s3-backend.txt` | done |
 | S53 | Clean plan | txt | `terraform plan`: "No changes" | `S53-terraform-plan-clean.txt` | done |
-| S54 | Destroy + apply from zero | txt | timed destroy and apply, app answers after | | todo |
+| S54 | Destroy + apply from zero | txt | timed destroy and apply, app answers after | `S54-destroy-apply-from-zero.txt`: destroy 375 s, apply 364 s, deploy 411 s, restore ok, plan clean | done |
 | S55 | Secret placeholders | url | Terraform SSM resources with `ignore_changes = [value]` | [infra/modules/secrets/main.tf](https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/blob/main/infra/modules/secrets/main.tf) | done |
 
 ## 13. Documentation (1 pt)
 
 | No. | Rubric item | Type | What it must show | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| S56 | README with diagram | url | README: diagram, deploy from zero, rollback, troubleshooting, links | | todo |
-| S57 | 4+ ADRs | url | `docs/adr/` | | todo |
+| S56 | README with diagram | url | README: diagram, deploy from zero, rollback, troubleshooting, links | README: diagram, deploy from zero, roll back, troubleshooting, links | done (in docs PR) |
+| S57 | 4+ ADRs | url | `docs/adr/` | `docs/adr/` 0001 to 0005 | done (in docs PR) |
 | S58 | Cost estimate | png | AWS Pricing Calculator summary + link, NAT priced by hand | | todo |
-| S59 | Teardown proof | txt | destroy output + `ops/teardown-check.sh` shows nothing left | | todo |
+| S59 | Teardown proof | txt | destroy output + `ops/teardown-check.sh` shows nothing left | `S59-teardown-check-1.txt` (after the first destroy); final run after the evening destroy | done |
 | S60 | Demo video 3 to 5 min | url | video link in README | | todo |
 | S61 | Budget | png | Learner Lab budget / AWS Budget | png by Arman in `docs/evidence/img/` (path to confirm) | done |

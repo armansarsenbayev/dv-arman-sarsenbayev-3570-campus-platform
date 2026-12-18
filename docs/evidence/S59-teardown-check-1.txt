@@ -1,0 +1,23 @@
+# Teardown proof: ops/teardown-check.sh right after terraform destroy (2026-12-18T16:34:10Z).
+# Before the destroy it listed 26 resources (3 VMs, NAT, EIP, VPC, ALB, buckets, ECR, logs, SSM).
+teardown-check: prefix dv-arman-sarsenbayev-3570, region us-east-1, 2026-12-18T16:34:29Z
+EC2 instances              none
+EBS volumes                none
+EBS snapshots              none
+NAT gateways               none
+Elastic IPs                none
+VPCs                       none
+Security groups            none
+Load balancers             none
+Target groups              none
+ACM certificates           none
+S3 buckets                 none
+ECR repositories           none
+CloudWatch log groups      none
+Saved Logs queries         none
+SSM parameters             none
+CloudWatch alarms          none
+SNS topics                 none
+kept on purpose:           dv-arman-sarsenbayev-3570-tfstate (remote state + DR copy of the last backup, infra/bootstrap)
+teardown-check: OK, nothing left
+exit 0

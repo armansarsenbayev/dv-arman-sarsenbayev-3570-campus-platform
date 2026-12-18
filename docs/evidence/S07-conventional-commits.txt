@@ -1,0 +1,23 @@
+$ git log --oneline main   (squash merges: one conventional commit per PR)
+2108798 feat(app): tagline on the home page and in /info (#34)
+0fda8a5 docs(evidence): drills, isolation proof and a port-forward helper (#32)
+b4f8f6d fix(scripts): run SSM commands with bash; no password in the PG log (#30)
+bf7a6a0 chore(release): v0.2.0 (#28)
+c13d1d5 ci: deploy on main, release with approval, rollback workflow (#27)
+d1d9ca7 fix(ops): stream pg_dump and pg_restore through the calling shell (#25)
+b686e15 feat(logging): Fluent Bit DaemonSet to CloudWatch Logs (#26)
+8a8bd39 feat(monitoring): Prometheus, Alertmanager, Grafana, alert rules, dashboard (#23)
+ff814f9 feat(k8s): k3s cluster and app deploy with HPA 50 (#22)
+7829886 feat(db): self-hosted PostgreSQL VM with roles, policy and backups (#21)
+138554c feat(infra): terraform foundation (network, ALB, S3, ECR, SSM, logs) (#20)
+495c6a7 chore(release): v0.1.0 (#19)
+9758469 test: password policy drift check (#18)
+dd90acf ci: security gates on every pull request (#17)
+df3a867 feat(ops): backup, restore and healthcheck scripts (#16)
+dbae78c feat(app): tutoring sessions theme and password policy 14 + symbol (#15)
+3b3a13b chore: bootstrap repository (#14)
+641c712 Initial commit
+
+$ git log origin/main --format='%s' | grep -cvE '^(feat|fix|ci|docs|chore|refactor|test)(\(.+\))?: |^Initial commit$'
+0
+(0 = every commit on main follows Conventional Commits)

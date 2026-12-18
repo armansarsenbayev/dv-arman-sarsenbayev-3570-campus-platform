@@ -1,0 +1,88 @@
+# Summary: destroy 71 resources in 375 s (6 min 15 s); apply from zero 71 resources in 364 s
+# (6 min 4 s); first deploy (image build + push to an empty ECR + rollout) 411 s; restore from
+# the DR copy: 9 items, max id 13, same rows as before; terraform plan after: No changes.
+# Destroy + apply from zero, with the data carried over through a backup.
+# Step 1 (2026-12-18T15:57:58Z): data before, fresh backup, DR copy outside the stack.
+
+== data in PostgreSQL before (as the admin role on the DB VM)
+9 | 13
+13 | Physics: demo video session | Dr. Ahmetova
+12 | Biology (after rotation) | Student tutor
+11 | Chemistry (after rotation) | Student tutor
+10 | Statistics | Student tutor
+9 | Statistics | Student tutor
+
+== fresh backup: systemctl start pg-backup.service (same unit as the 05:11 UTC timer)
+Dec 18 15:58:39 ip-10-221-20-10 backup.sh[1060]: backup: done s3://dv-arman-sarsenbayev-3570-files/backups/campus-20261218T155837Z.dump
+Dec 18 15:58:39 ip-10-221-20-10 systemd[1]: pg-backup.service: Deactivated successfully.
+Dec 18 15:58:39 ip-10-221-20-10 systemd[1]: Finished pg-backup.service - PostgreSQL backup to s3://dv-arman-sarsenbayev-3570-files/backups/ (ops/backup.sh).
+Dec 18 15:58:39 ip-10-221-20-10 systemd[1]: pg-backup.service: Consumed 1.232s CPU time.
+
+latest backup: s3://dv-arman-sarsenbayev-3570-files/backups/campus-20261218T155837Z.dump (8797 bytes)
+
+== DR copy: the backups bucket is destroyed with the stack, so the dump is copied to the
+== state bucket (created once by infra/bootstrap, NOT part of the main stack)
+dr copy: 8797	AES256	2026-12-18T15:59:08+00:00
+
+== Step 2: terraform destroy (started 16:27:54 UTC, exit code 0)
+Destroy complete! Resources: 71 destroyed.
+destroy time: 375 s (6 min 15 s)
+
+== Step 3: terraform apply from zero (started 16:57:47 UTC, exit code 0)
+Apply complete! Resources: 71 added, 0 changed, 0 destroyed.
+apply time: 364 s (6 min 4 s)
+== 17:03:53 UTC ops/set-secrets.sh (values never printed)
+set     /dv-arman-sarsenbayev-3570/db/admin_password sha256:def838712c82 length:24
+set     /dv-arman-sarsenbayev-3570/db/app_rw_password sha256:78233b71b63a length:24
+set     /dv-arman-sarsenbayev-3570/db/app_ro_password sha256:f7af7a74adea length:24
+set     /dv-arman-sarsenbayev-3570/app/secret_key sha256:cd187784fcbe length:48
+set     /dv-arman-sarsenbayev-3570/k3s/token sha256:1e3f836540dd length:48
+set     /dv-arman-sarsenbayev-3570/grafana/admin_password sha256:9e5d96c853bc length:24
+set-secrets: done
+new app url: http://dv-arman-sarsenbayev-3570-alb-961134494.us-east-1.elb.amazonaws.com
+== 17:06:44 UTC waiting for SSM agents, k3s nodes and the DB bootstrap
+17:08:48 UTC nodes:
+NAME               STATUS   ROLES           AGE    VERSION
+ip-10-221-10-10    Ready    control-plane   2m7s   v1.37.4+k3s1
+ip-10-221-11-238   Ready    <none>          112s   v1.37.4+k3s1
+
+17:09:35 UTC db VM: active  
+items before restore: 0
+scram-sha-256
+
+
+== 17:12:37 UTC first deploy after the rebuild: scripts/release.sh on main 2108798ee26f (ECR was empty)
+The push refers to repository [242842660823.dkr.ecr.us-east-1.amazonaws.com/dv-arman-sarsenbayev-3570-campus-app]
+deployment "dv-arman-sarsenbayev-3570-app" successfully rolled out
+deploy status: Success
+first deploy time: 411 s
+17:19:29 UTC /readyz 200, /info: {"app":"Tutoring sessions","tagline":"Find a tutor, book a session, learn faster.","owner":"Sarsenbayev Arman (s23069008)","version":"2108798ee26f","git_sha":"2108798ee26f","hostname":"dv-arman-sarsenbayev-3570-app-5c64fd5545-4rtj2","db_engine":"postgresql","storage_backend":"s3","analytics":false}
+17:19:31 UTC /api/items count before restore: 0
+
+== 17:19:32 UTC Step 4: restore the DR copy
+copied s3://dv-arman-sarsenbayev-3570-tfstate/dr/campus-20261218T155837Z.dump -> s3://dv-arman-sarsenbayev-3570-files/backups/campus-20261218T155837Z.dump
+restore: downloading s3://dv-arman-sarsenbayev-3570-files/backups/campus-20261218T155837Z.dump
+restore: restoring into database campus
+restore: done from backups/campus-20261218T155837Z.dump
+
+== data in PostgreSQL after restore
+9 | 13
+13 | Physics: demo video session | Dr. Ahmetova
+12 | Biology (after rotation) | Student tutor
+11 | Chemistry (after rotation) | Student tutor
+10 | Statistics | Student tutor
+9 | Statistics | Student tutor
+
+== through the app (ALB): 9 items; newest: Physics: demo video session
+== write still works (app_rw with the NEW password from set-secrets.sh):
+{"title":"After rebuild: Geometry","description":"","tutor":"Student tutor","starts_at":null,"location":"Room 101","id":
+
+healthcheck: healthy
+
+== Step 5: terraform plan after the rebuild (2026-12-18T17:24:34Z)
+Error: timeout while waiting for plugin to start   (laptop: WSL under load from parallel jobs; plan re-run below)
+exit code: 1 (0 = no changes)
+
+== Step 5: terraform plan after the rebuild (2026-12-18T17:37:21Z)
+No changes. Your infrastructure matches the configuration.
+exit code: 0 (0 = no changes)

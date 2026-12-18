@@ -27,3 +27,11 @@ for a role that can read everything.
   WAL archiving would be the next step.
 - The restore is tested: drop data, restore, data is back (evidence S27).
 - Backups live in the same account and region; a real system would copy them to another region.
+- The backups bucket is part of the main Terraform stack, so `terraform destroy` deletes it
+  together with every backup. For the "destroy and apply from zero" drill (S54) the latest
+  dump was copied by hand to the state bucket (`dr/`), which `infra/bootstrap` owns and the
+  main stack never destroys, and restored from there after the rebuild. This is a workaround
+  for a lab that is rebuilt every day. In a real account the backups would live outside the
+  stack that gets rebuilt: a separate bucket in its own Terraform state with
+  `lifecycle { prevent_destroy = true }`, versioning and Object Lock, plus cross-region
+  replication, so no `destroy` of the app stack can touch them.

@@ -1,0 +1,35 @@
+$ aws s3 ls s3://dv-arman-sarsenbayev-3570-files/backups/
+2026-12-18 15:35:25       8641 campus-20261218T103523Z.dump
+
+$ aws s3api get-bucket-lifecycle-configuration --bucket dv-arman-sarsenbayev-3570-files
+{
+    "TransitionDefaultMinimumObjectSize": "all_storage_classes_128K",
+    "Rules": [
+        {
+            "Expiration": {
+                "Days": 30
+            },
+            "ID": "db-backups-retention",
+            "Filter": {
+                "Prefix": "backups/"
+            },
+            "Status": "Enabled",
+            "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 1
+            }
+        },
+        {
+            "ID": "old-versions-and-uploads",
+            "Filter": {
+                "Prefix": ""
+            },
+            "Status": "Enabled",
+            "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 7
+            },
+            "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 1
+            }
+        }
+    ]
+}

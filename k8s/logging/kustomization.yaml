@@ -1,0 +1,5 @@
+# Logging: applied by deploy-app.sh before the app (kubectl apply -k).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - fluent-bit.yaml

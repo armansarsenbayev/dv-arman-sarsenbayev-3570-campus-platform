@@ -1,0 +1,35 @@
+$ [db via SSM] set -e; . /etc/default/platform
+pw() { aws ssm get-parameter --region $REGION --name /$PREFIX/db/$1_password --with-decryption --query Parameter.Value --output text; }
+P() { echo "--- $1: $2"; runuser -u postgres -- psql -X -d campus -c "$2" 2>&1 || true; }
+A() { echo "--- as $1: $2"; PGPASSWORD="$(pw $1)" psql -X "host=127.0.0.1 dbname=campus user=$1 sslmode=require" -c "$2" 2>&1 || true; }
+P postgres '\du'; P postgres '\dp items'; P postgres '\dn+ public'
+--- postgres: \du
+                              List of roles
+ Role name  |                         Attributes                         
+------------+------------------------------------------------------------
+ admin      | 
+ app_ro     | 10 connections
+ app_rw     | 50 connections
+ postgres   | Superuser, Create role, Create DB, Replication, Bypass RLS
+ prometheus | 
+
+--- postgres: \dp items
+                              Access privileges
+ Schema | Name  | Type  |  Access privileges   | Column privileges | Policies 
+--------+-------+-------+----------------------+-------------------+----------
+ public | items | table | admin=arwdDxtm/admin+|                   | 
+        |       |       | app_rw=arwd/admin   +|                   | 
+        |       |       | app_ro=r/admin       |                   | 
+(1 row)
+
+--- postgres: \dn+ public
+                       List of schemas
+  Name  | Owner | Access privileges |      Description       
+--------+-------+-------------------+------------------------
+ public | admin | admin=UC/admin   +| standard public schema
+        |       | app_rw=U/admin   +| 
+        |       | app_ro=U/admin    | 
+(1 row)
+
+
+

@@ -1,0 +1,19 @@
+$ [server via SSM] curl -s localhost:30090/api/v1/targets | python3 -c 'import json,sys; [print(t["labels"].get("job"), t["scrapeUrl"], t["health"]) for t in json.load(sys.stdin)["data"]["activeTargets"]]'
+kubernetes-api-servers https://10.221.10.10:6443/metrics up
+kubernetes-nodes https://10.221.10.10:10250/metrics up
+kubernetes-nodes https://10.221.11.166:10250/metrics up
+kubernetes-nodes-cadvisor https://10.221.10.10:10250/metrics/cadvisor up
+kubernetes-nodes-cadvisor https://10.221.11.166:10250/metrics/cadvisor up
+kubernetes-pods http://10.42.0.8:9100/metrics up
+kubernetes-pods http://10.42.1.2:9100/metrics up
+kubernetes-pods http://10.42.0.13:8000/metrics up
+kubernetes-pods http://10.42.1.4:8000/metrics up
+kubernetes-service-endpoints http://10.221.11.166:9100/metrics up
+kubernetes-service-endpoints http://10.42.0.5:9153/metrics up
+kubernetes-service-endpoints http://10.42.0.15:8080/metrics up
+kubernetes-service-endpoints http://10.42.0.15:8081/metrics up
+kubernetes-service-endpoints http://10.221.10.10:9100/metrics up
+postgres http://10.221.20.10:9187/metrics up
+prometheus http://localhost:9090/metrics up
+
+

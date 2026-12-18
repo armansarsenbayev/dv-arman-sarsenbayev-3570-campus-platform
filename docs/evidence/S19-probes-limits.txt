@@ -1,0 +1,18 @@
+$ [server via SSM] kubectl describe deploy -n dv-arman-sarsenbayev-3570 dv-arman-sarsenbayev-3570-app | sed -n '/Replicas:/p;/StrategyType/,/RollingUpdateStrategy/p;/Limits:/,/Environment:/p'
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+    Limits:
+      cpu:     500m
+      memory:  256Mi
+    Requests:
+      cpu:      100m
+      memory:   128Mi
+    Liveness:   http-get http://:http/healthz delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:http/readyz delay=5s timeout=1s period=5s successThreshold=1 failureThreshold=2
+    Environment Variables from:
+      dv-arman-sarsenbayev-3570-app-config  ConfigMap  Optional: false
+    Environment:
+
+

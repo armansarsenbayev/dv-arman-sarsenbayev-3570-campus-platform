@@ -1,0 +1,20 @@
+$ [db via SSM] set -e; . /etc/default/platform
+pw() { aws ssm get-parameter --region $REGION --name /$PREFIX/db/$1_password --with-decryption --query Parameter.Value --output text; }
+P() { echo "--- $1: $2"; runuser -u postgres -- psql -X -d campus -c "$2" 2>&1 || true; }
+A() { echo "--- as $1: $2"; PGPASSWORD="$(pw $1)" psql -X "host=127.0.0.1 dbname=campus user=$1 sslmode=require" -c "$2" 2>&1 || true; }
+P postgres 'SELECT version()'; P postgres 'SELECT inet_server_addr(), current_setting($$listen_addresses$$)'; hostname -I
+--- postgres: SELECT version()
+                                                               version                                                               
+-------------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+(1 row)
+
+--- postgres: SELECT inet_server_addr(), current_setting($$listen_addresses$$)
+ inet_server_addr |    current_setting     
+------------------+------------------------
+                  | localhost,10.221.20.10
+(1 row)
+
+10.221.20.10 
+
+

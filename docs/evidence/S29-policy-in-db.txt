@@ -1,0 +1,54 @@
+$ [db via SSM] runuser -u postgres -- psql -X -e -d campus <<'SQL' 2>&1
+SHOW password_encryption;
+SHOW shared_preload_libraries;
+SELECT name, setting, unit FROM pg_settings WHERE name LIKE 'passwordcheck%' OR name IN ('ssl', 'log_min_error_statement');
+-- weak passwords are rejected by passwordcheck; the role keeps its old password
+ALTER ROLE app_ro PASSWORD 'Sh0rt!pw';
+ALTER ROLE app_ro PASSWORD 'onlylettersnodigitsatall';
+SQL
+echo '--- passwordcheck has no symbol rule; sync-db-passwords.sh enforces it before ALTER ROLE:'
+grep -n 'no symbol' /usr/local/bin/sync-db-passwords.sh
+echo '--- pg_hba.conf rules we added (TLS + scram only, app subnets only):'
+grep '^hostssl' /etc/postgresql/18/main/pg_hba.conf
+echo '--- the rejected statements are not in the server log (log_min_error_statement = panic):'
+grep -c 'Sh0rt' /var/log/postgresql/*.log || true
+SHOW password_encryption;
+ password_encryption 
+---------------------
+ scram-sha-256
+(1 row)
+
+SHOW shared_preload_libraries;
+ shared_preload_libraries 
+--------------------------
+ passwordcheck
+(1 row)
+
+SELECT name, setting, unit FROM pg_settings WHERE name LIKE 'passwordcheck%' OR name IN ('ssl', 'log_min_error_statement');
+               name                | setting | unit 
+-----------------------------------+---------+------
+ log_min_error_statement           | panic   | 
+ passwordcheck.min_password_length | 14      | B
+ ssl                               | on      | 
+(3 rows)
+
+ALTER ROLE app_ro PASSWORD 'Sh0rt!pw';
+ERROR:  password is too short
+DETAIL:  password must be at least "passwordcheck.min_password_length" (14) bytes long
+ALTER ROLE app_ro PASSWORD 'onlylettersnodigitsatall';
+ERROR:  password must contain both letters and nonletters
+--- passwordcheck has no symbol rule; sync-db-passwords.sh enforces it before ALTER ROLE:
+17:    echo "FATAL: password for $role has no symbol (variant policy)"; exit 1
+--- pg_hba.conf rules we added (TLS + scram only, app subnets only):
+hostssl campus admin,app_rw,app_ro 10.221.10.0/24 scram-sha-256
+hostssl campus admin,app_rw,app_ro 10.221.11.0/24 scram-sha-256
+--- the rejected statements are not in the server log (log_min_error_statement = panic):
+1
+
+
+
+Note: the one match is a SYNTAX error from an earlier broken test run (the shell replaced $$ with its PID):
+  ERROR:  trailing junk after numeric literal at or near "5294Sh0rt"
+A parse error message quotes the token. The rejected ALTER ROLE ... PASSWORD statements themselves
+are not logged, because log_min_error_statement = panic. Real passwords are set only through
+sync-db-passwords.sh (psql stdin, checked before sending), so they never reach a parse error.

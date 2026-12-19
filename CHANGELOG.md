@@ -6,6 +6,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
 ### Added
 
 - Home page and `/info` show a tagline for the Tutoring sessions theme (#34).
@@ -74,6 +76,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `.env.example` follows the variant: Tutoring sessions, owner, 14 characters, symbol required.
 - `.gitignore` also covers kubeconfig files, Terraform plans and AWS credential files.
 
-[Unreleased]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/armansarsenbayev/dv-arman-sarsenbayev-3570-campus-platform/releases/tag/v0.1.0

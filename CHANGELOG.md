@@ -6,6 +6,24 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- Home page and `/info` show a tagline for the Tutoring sessions theme (#34).
+- `scripts/port-forward.sh`: Grafana, Prometheus and Alertmanager through SSM port forwarding (#32).
+- `ops/teardown-check.sh`: lists every project resource left after `terraform destroy`, optional cleanup of runtime leftovers.
+- README: architecture diagram, deploy from zero, roll back, operate, troubleshooting, cost estimate.
+- ADRs 0001 to 0005: k3s instead of EKS, Fluent Bit to CloudWatch, PostgreSQL on its own VM, backups, secrets and CI auth.
+- Evidence for the drills: node drain, rolling update, rollback, alert fired, rotation, DB isolation, destroy and apply from zero.
+
+### Fixed
+
+- `scripts/ssm-run.sh` runs remote commands with bash; SSM Run Command used `/bin/sh` (#30).
+- `sync-db-passwords.sh` sets `log_statement = 'none'` before `ALTER ROLE` (#30).
+
+### Security
+
+- gitleaks: the public Python release key fingerprint (`GPG_KEY` from the base image) is an accepted false positive, exact value only (#32).
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
